@@ -257,7 +257,7 @@
 <div id="startScreen">
   <div class="om-badge">ॐ</div>
   <h1>काशी यात्रा 3D PRO</h1>
-  <p class="sub">पूरे असली वाराणसी का विशाल 3D नक्शा! स्क्रीन को ड्रैग करके **360° कहीं भी देखें**, **रोपवे केबिन के अंदर बैठकर** बाहर का नज़ारा देखें, **गोदौलिया चौराहा (नंदी स्तंभ)**, **कबीर चौरा अस्पताल**, **अस्सी घाट**, **वाराणसी जंक्शन (ट्विन शिखर स्टेशन)**, काशी/वाराणसी सिटी/पं. दीनदयाल उपाध्याय जंक्शन, **5 रियल स्कूल-कॉलेज कैंपस**, संकरी बनारसी गलियाँ और **रियल ऑटो-रिक्शा**!</p>
+  <p class="sub">पूरे असली वाराणसी का विशाल 3D नक्शा! स्क्रीन को ड्रैग करके <b>360° कहीं भी देखें</b>, <b>रोपवे केबिन के अंदर बैठकर</b> बाहर का नज़ारा देखें, <b>गोदौलिया चौराहा (नंदी स्तंभ)</b>, <b>कबीर चौरा अस्पताल</b>, <b>अस्सी घाट</b>, <b>वाराणसी जंक्शन (ट्विन शिखर स्टेशन)</b>, काशी/वाराणसी सिटी/पं. दीनदयाल उपाध्याय जंक्शन, <b>5 रियल स्कूल-कॉलेज कैंपस</b>, संकरी बनारसी गलियाँ और <b>रियल ऑटो-रिक्शा</b>!</p>
   <div class="feature-chips">
     <span class="f-chip">🔄 360° फ़्री 3D लुक-अराउंड</span>
     <span class="f-chip">🚡 रोपवे केबिन के अंदर बैठें</span>
@@ -534,7 +534,7 @@
   const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x704832, 0.94); scene.add(hemiLight);
   const sunLight = new THREE.DirectionalLight(0xffe1a8, 1.38);
   sunLight.position.set(160, 175, 95); sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.mapSize.set(1024, 1024);
   sunLight.shadow.camera.left = -260; sunLight.shadow.camera.right = 260;
   sunLight.shadow.camera.top = 260; sunLight.shadow.camera.bottom = -260;
   scene.add(sunLight);
@@ -607,6 +607,7 @@
   const goldMat = mat(0xffc824, 0.2, 0.92, 0x3b2300);
   const woodMat = mat(0x4b2410, 0.65, 0.15);
 
+  const at = (obj,x,y,z) => { obj.position.set(x,y,z); return obj; };
   const box = (w,h,d,m,x,y,z) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m);
     mesh.position.set(x,y,z); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); return mesh;
@@ -625,19 +626,19 @@
   function buildCorridorGate(x, z, rotY, labelText, scale=1) {
     const g = new THREE.Group(); g.position.set(x,0,z); g.rotation.y = rotY; g.scale.setScalar(scale);
     [-5.4, 5.4].forEach(px => {
-      g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(3.4,2.2,3.6), sandstoneMat), {position:new THREE.Vector3(px,1.1,0)}));
-      g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(2.8,7.8,3.0), sandstoneMat), {position:new THREE.Vector3(px,6.1,0)}));
-      g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(3.7,0.9,3.9), sandstoneMat), {position:new THREE.Vector3(px,10.3,0)}));
-      g.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(1.3,12,10,0,Math.PI*2,0,Math.PI/2), sandstoneMat), {position:new THREE.Vector3(px,11.4,0)}));
-      g.add(Object.assign(new THREE.Mesh(new THREE.ConeGeometry(0.28,1.2,8), goldMat), {position:new THREE.Vector3(px,13.0,0)}));
+      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(3.4,2.2,3.6), sandstoneMat), px,1.1,0));
+      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.8,7.8,3.0), sandstoneMat), px,6.1,0));
+      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(3.7,0.9,3.9), sandstoneMat), px,10.3,0));
+      g.add(at(new THREE.Mesh(new THREE.SphereGeometry(1.3,12,10,0,Math.PI*2,0,Math.PI/2), sandstoneMat), px,11.4,0));
+      g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.28,1.2,8), goldMat), px,13.0,0));
     });
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(14.6,2.6,3.6), sandstoneMat), {position:new THREE.Vector3(0,10.4,0)}));
-    g.add(Object.assign(new THREE.Mesh(new THREE.TorusGeometry(4.0,0.55,8,22,Math.PI), sandstoneMat), {position:new THREE.Vector3(0,5.4,0)}));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(14.6,2.6,3.6), sandstoneMat), 0,10.4,0));
+    g.add(at(new THREE.Mesh(new THREE.TorusGeometry(4.0,0.55,8,22,Math.PI), sandstoneMat), 0,5.4,0));
     [-3.4, 3.4].forEach(dx => {
       const door = new THREE.Mesh(new THREE.BoxGeometry(0.35,7.4,2.5), woodMat);
       door.position.set(dx,3.7,0); door.rotation.y = dx<0?0.28:-0.28; g.add(door);
     });
-    g.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.55,10,10), mat(0xffe08a,0.2,0.1,0xffaa00)), {position:new THREE.Vector3(0,8.2,0)}));
+    g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.55,10,10), mat(0xffe08a,0.2,0.1,0xffaa00)), 0,8.2,0));
     const sp = makeSign(labelText, '#5a1a05', '#ffd166', 9.8, 2.0); sp.position.set(0,12.5,1.55); g.add(sp);
     scene.add(g); return g;
   }
@@ -649,8 +650,8 @@
       const seg = new THREE.Mesh(new THREE.CylinderGeometry(r*0.84, r, th*1.08, 8), material);
       seg.position.y = i*th + th/2; g.add(seg);
     }
-    g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(baseR*0.32,baseR*0.32,0.9,12), goldMat), {position:new THREE.Vector3(0,height+0.4,0)}));
-    g.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(baseR*0.2,10,10), goldMat), {position:new THREE.Vector3(0,height+1.3,0)}));
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(baseR*0.32,baseR*0.32,0.9,12), goldMat), 0,height+0.4,0));
+    g.add(at(new THREE.Mesh(new THREE.SphereGeometry(baseR*0.2,10,10), goldMat), 0,height+1.3,0));
     const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.15), new THREE.MeshBasicMaterial({color:0xff6600,side:THREE.DoubleSide}));
     flag.position.set(1.3, height+3.1, 0); g.add(flag);
     scene.add(g); return flag;
@@ -660,14 +661,14 @@
     const g = new THREE.Group(); g.position.set(x,0,z);
     // U-shaped main heritage building + courtyard + flagpole
     const wM = mat(wallCol), aM = mat(accentCol);
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(26,9,7), wM), {position:new THREE.Vector3(0,4.5,-7)}));
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(7,8,16), wM), {position:new THREE.Vector3(-9.5,4,1)}));
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(7,8,16), wM), {position:new THREE.Vector3(9.5,4,1)}));
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(27,1.1,7.5), aM), {position:new THREE.Vector3(0,9.4,-7)}));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(26,9,7), wM), 0,4.5,-7));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(7,8,16), wM), -9.5,4,1));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(7,8,16), wM), 9.5,4,1));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(27,1.1,7.5), aM), 0,9.4,-7));
     // Courtyard floor + flagpole
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(16,0.25,14), mat(0xd6d3d1)), {position:new THREE.Vector3(0,0.12,2)}));
-    g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.2,11,6), mat(0xe5e7eb)), {position:new THREE.Vector3(0,5.5,2)}));
-    g.add(Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.6), new THREE.MeshBasicMaterial({color:0xff9933,side:THREE.DoubleSide})), {position:new THREE.Vector3(1.3,10.2,2)}));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(16,0.25,14), mat(0xd6d3d1)), 0,0.12,2));
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.2,11,6), mat(0xe5e7eb)), 0,5.5,2));
+    g.add(at(new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.6), new THREE.MeshBasicMaterial({color:0xff9933,side:THREE.DoubleSide})), 1.3,10.2,2));
     const sp = makeSign(title, '#14532d', '#fde68a', 13, 2.4); sp.position.set(0,13.5,-6); g.add(sp);
     scene.add(g);
   }
@@ -677,8 +678,8 @@
     const cream = mat(0xfef3c7), redTrim = mat(0xb91c1c);
     const len = isMainBSB ? 48 : 28;
     // Main facade
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(len, isMainBSB?11:7.5, 12), cream), {position:new THREE.Vector3(0,isMainBSB?5.5:3.75,0)}));
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(len+1.5,1.2,13), redTrim), {position:new THREE.Vector3(0,isMainBSB?11.2:7.8,0)}));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(len, isMainBSB?11:7.5, 12), cream), 0,isMainBSB?5.5:3.75,0));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(len+1.5,1.2,13), redTrim), 0,isMainBSB?11.2:7.8,0));
     if (isMainBSB) {
       // Iconic Twin Shikhar Towers + Golden Wheel Emblem on Varanasi Junction!
       [-20, 20].forEach(tx => buildNagaraShikhar(x+tx, 11.4, z, 4.2, 11, mat(0xede0d4)));
@@ -688,8 +689,8 @@
       hub.rotation.x = Math.PI/2; hub.position.set(0,15.2,1); g.add(hub);
     }
     // Platform & overhead shed
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(len+10,0.8,8), mat(0x9ca3af)), {position:new THREE.Vector3(0,0.4,-10)}));
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(len+6,0.5,7.5), mat(0x334155)), {position:new THREE.Vector3(0,6.2,-10)}));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(len+10,0.8,8), mat(0x9ca3af)), 0,0.4,-10));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(len+6,0.5,7.5), mat(0x334155)), 0,6.2,-10));
     const sp = makeSign(title, '#991b1b', '#fef08a', isMainBSB?17:13, 2.8);
     sp.position.set(0, isMainBSB?20:11.5, 4); g.add(sp);
     scene.add(g);
@@ -710,7 +711,7 @@
   const boats = [];
   for (let i=0; i<9; i++) {
     const bg = new THREE.Group();
-    bg.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(2.3,0.7,7.2), woodMat), {position:new THREE.Vector3(0,0.35,0)}));
+    bg.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.3,0.7,7.2), woodMat), 0,0.35,0));
     const bow = new THREE.Mesh(new THREE.ConeGeometry(1.15,2.4,4), woodMat); bow.rotation.x = Math.PI/2; bow.position.set(0,0.45,4.4); bg.add(bow);
     bg.position.set(140 + (i%3)*14, 0.15, -140 + i*42); scene.add(bg); boats.push(bg);
   }
@@ -870,7 +871,7 @@
 
   // ---------------- GPS Pin Beacon & Ground Navigation Arrows ----------------
   const pinGroup = new THREE.Group();
-  pinGroup.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.95,52,12,1,true), new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:0.35,side:THREE.DoubleSide})), {position:new THREE.Vector3(0,26,0)}));
+  pinGroup.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.95,52,12,1,true), new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:0.35,side:THREE.DoubleSide})), 0,26,0));
   const pinDiamond = new THREE.Mesh(new THREE.OctahedronGeometry(2.3,0), mat(0x38bdf8,0.18,0.7,0x0284c7)); pinDiamond.position.y = 15; pinGroup.add(pinDiamond);
   pinGroup.visible = false; scene.add(pinGroup);
   const navArrows = [];
@@ -884,11 +885,11 @@
   // ---------------- Detailed Character + Realistic Auto + Bike + Luxury Car ----------------
   const player = new THREE.Group(); player.position.set(46, 0, 72); scene.add(player);
   const charGroup = new THREE.Group(); player.add(charGroup);
-  charGroup.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.46,0.56,1.35,12), mat(0xff8c1a)), {position:new THREE.Vector3(0,1.65,0)}));
+  charGroup.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.46,0.56,1.35,12), mat(0xff8c1a)), 0,1.65,0));
   const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.42,0.1,8,16), mat(0xb91c1c)); scarf.rotation.x=Math.PI/2.2; scarf.position.set(0,2.25,0.05); charGroup.add(scarf);
-  charGroup.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.42,16,16), mat(0xeab68b)), {position:new THREE.Vector3(0,2.75,0)}));
-  charGroup.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.44,14,12,0,Math.PI*2,0,Math.PI*0.58), mat(0x1f1714)), {position:new THREE.Vector3(0,2.81,-0.04)}));
-  const makeLimb = (r,l,c,x,y) => { const g=new THREE.Group(); g.position.set(x,y,0); g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(r,r*0.86,l,10),mat(c)),{position:new THREE.Vector3(0,-l/2,0)})); charGroup.add(g); return g; };
+  charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.42,16,16), mat(0xeab68b)), 0,2.75,0));
+  charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.44,14,12,0,Math.PI*2,0,Math.PI*0.58), mat(0x1f1714)), 0,2.81,-0.04));
+  const makeLimb = (r,l,c,x,y) => { const g=new THREE.Group(); g.position.set(x,y,0); g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(r,r*0.86,l,10),mat(c)), 0,-l/2,0)); charGroup.add(g); return g; };
   const armL=makeLimb(0.14,1.0,0xff8c1a,-0.62,2.2), armR=makeLimb(0.14,1.0,0xff8c1a,0.62,2.2);
   const legL=makeLimb(0.19,1.02,0x1e3a8a,-0.24,1.05), legR=makeLimb(0.19,1.02,0x1e3a8a,0.24,1.05);
 
@@ -902,14 +903,14 @@
 
   // Real Curved Bajaj-Style Green & Yellow Auto-Rickshaw
   const autoMesh = new THREE.Group();
-  autoMesh.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(2.1,0.24,3.5), mat(0x15803d,0.35)), {position:new THREE.Vector3(0,0.58,0)}));
+  autoMesh.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.1,0.24,3.5), mat(0x15803d,0.35)), 0,0.58,0));
   const autoNose = new THREE.Mesh(new THREE.CylinderGeometry(0.9,1.05,1.25,12,1,false,0,Math.PI), mat(0x16a34a,0.28,0.3));
   autoNose.rotation.y = Math.PI/2; autoNose.position.set(0,1.2,1.25); autoMesh.add(autoNose);
   const autoWind = new THREE.Mesh(new THREE.BoxGeometry(1.75,0.95,0.08), mat(0xbae6fd,0.1,0.7)); autoWind.position.set(0,2.08,1.3); autoWind.rotation.x=-0.16; autoMesh.add(autoWind);
   const autoCanopy = new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.12,3.55,14,1,false,0,Math.PI), mat(0xfacc15,0.4));
   autoCanopy.rotation.z = Math.PI/2; autoCanopy.rotation.y = Math.PI/2; autoCanopy.position.set(0,2.45,-0.1); autoMesh.add(autoCanopy);
-  autoMesh.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(2.05,1.05,0.9), mat(0x15803d)), {position:new THREE.Vector3(0,1.15,-1.25)}));
-  autoMesh.add(Object.assign(new THREE.Mesh(new THREE.SphereGeometry(0.22,10,10), mat(0xfff5c0,0.1,0.1,0xffd166)), {position:new THREE.Vector3(0,1.2,2.08)}));
+  autoMesh.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.05,1.05,0.9), mat(0x15803d)), 0,1.15,-1.25));
+  autoMesh.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.22,10,10), mat(0xfff5c0,0.1,0.1,0xffd166)), 0,1.2,2.08));
   const aWF=makeWheel(0.42,0.24); aWF.position.set(0,0.42,1.65); autoMesh.add(aWF);
   const aWL=makeWheel(0.42,0.24); aWL.position.set(-1.05,0.42,-1.1); autoMesh.add(aWL);
   const aWR=makeWheel(0.42,0.24); aWR.position.set(1.05,0.42,-1.1); autoMesh.add(aWR);
@@ -917,7 +918,7 @@
 
   // Sports Bike
   const bikeMesh = new THREE.Group();
-  bikeMesh.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.68,0.68,2.2),mat(0x2563eb,0.2,0.75)),{position:new THREE.Vector3(0,0.92,0)}));
+  bikeMesh.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.68,0.68,2.2),mat(0x2563eb,0.2,0.75)), 0,0.92,0));
   const bFair=new THREE.Mesh(new THREE.BoxGeometry(0.76,0.7,0.95),mat(0x1d4ed8,0.2,0.78)); bFair.position.set(0,1.2,0.95); bFair.rotation.x=0.28; bikeMesh.add(bFair);
   const bWF=makeWheel(0.46,0.24); bWF.position.set(0,0.46,1.18); bikeMesh.add(bWF);
   const bWB=makeWheel(0.48,0.3); bWB.position.set(0,0.48,-1.12); bikeMesh.add(bWB);
@@ -925,9 +926,9 @@
 
   // Luxury Sports Car
   const carMesh = new THREE.Group();
-  carMesh.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(2.8,0.88,5.6),mat(0xbe123c,0.16,0.85)),{position:new THREE.Vector3(0,0.88,0)}));
-  carMesh.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(2.3,0.76,2.6),mat(0x0f172a,0.12,0.9)),{position:new THREE.Vector3(0,1.65,-0.18)}));
-  carMesh.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(2.4,0.14,0.12),mat(0xef4444,0.1,0.1,0xdc2626)),{position:new THREE.Vector3(0,0.96,-2.82)}));
+  carMesh.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.8,0.88,5.6),mat(0xbe123c,0.16,0.85)), 0,0.88,0));
+  carMesh.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.3,0.76,2.6),mat(0x0f172a,0.12,0.9)), 0,1.65,-0.18));
+  carMesh.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.4,0.14,0.12),mat(0xef4444,0.1,0.1,0xdc2626)), 0,0.96,-2.82));
   [[-1.4,1.72],[1.4,1.72],[-1.4,-1.72],[1.4,-1.72]].forEach(([wx,wz])=>{ const w=makeWheel(0.5,0.34); w.position.set(wx,0.5,wz); carMesh.add(w); });
   carMesh.visible=false; player.add(carMesh);
 
@@ -1155,7 +1156,13 @@
     else { setGpsPin(cx2,cz2,lbl); drawMap(fullCtx,440,320,true); }
   });
 
-  document.getElementById('startBtn').addEventListener('click', ()=>{ ensureAudio(); state.started=true; document.getElementById('startScreen').style.display='none'; playBell(); toast('🙏 गोदौलिया चौराहा पर स्वागत है! ड्रैग करके 360° देखें।'); });
+  document.getElementById('startBtn').addEventListener('click', ()=>{
+    try { ensureAudio(); } catch(e){}
+    state.started=true;
+    document.getElementById('startScreen').style.display='none';
+    try { playBell(); } catch(e){}
+    toast('🙏 गोदौलिया चौराहा पर स्वागत है! ड्रैग करके 360° देखें।');
+  });
 
   // ---------------- Main Animation Loop ----------------
   const clock = new THREE.Clock();
