@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>काशी यात्रा 3D — वाराणसी ओपन वर्ल्ड एक्सप्लोरर</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #120c08; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; color: #fff8ed; }
+  #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  /* Start Screen */
+  #startScreen {
+    position: fixed; inset: 0; z-index: 1000;
+    background: radial-gradient(circle at 50% 35%, rgba(255,140,26,0.38), rgba(24,10,5,0.96) 72%), #140804;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
+  }
+  .om-badge {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, #ffd166, #e65c00);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; box-shadow: 0 0 36px rgba(255,165,0,0.65); margin-bottom: 14px;
+    animation: pulseGlow 2.4s infinite ease-in-out;
+  }
+  @keyframes pulseGlow { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  #startScreen h1 { font-size: clamp(26px, 5vw, 48px); font-weight: 800; color: #ffd166; text-shadow: 0 3px 16px rgba(0,0,0,0.7); }
+  #startScreen p.sub { font-size: clamp(13px, 2.2vw, 17px); color: #ffe4b5; max-width: 600px; margin: 10px 0 22px; line-height: 1.5; }
+  .feature-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 650px; margin-bottom: 24px; }
+  .f-chip { background: rgba(255,209,102,0.14); border: 1px solid rgba(255,209,102,0.4); border-radius: 999px; padding: 6px 13px; font-size: 12px; color: #ffe9be; }
+  #startBtn {
+    background: linear-gradient(135deg, #ff9900, #d9480f); color: #fff; border: 2px solid #ffd166;
+    border-radius: 999px; padding: 14px 38px; font-size: 18px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 8px 28px rgba(255,115,0,0.55); transition: transform 0.15s;
+  }
+  #startBtn:hover { transform: scale(1.05); }
+
+  /* HUD Top Bar */
+  #hudTop {
+    position: fixed; top: 10px; left: 10px; right: 10px; z-index: 50;
+    display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; gap: 8px;
+  }
+  .hud-left { display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+  #minimapWrap {
+    width: 122px; height: 122px; border-radius: 50%; overflow: hidden;
+    border: 3px solid rgba(255,209,102,0.88); background: rgba(20,12,8,0.9);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.55), 0 0 14px rgba(255,209,102,0.28);
+    position: relative; cursor: pointer;
+  }
+  #minimapCanvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+  .minimap-label {
+    position: absolute; bottom: 6px; left: 0; right: 0; text-align: center;
+    font-size: 9px; font-weight: 800; color: #ffd166; text-shadow: 0 1px 4px #000;
+    pointer-events: none;
+  }
+  #gpsBanner {
+    display: none; align-items: center; gap: 6px; max-width: 245px;
+    background: linear-gradient(135deg, rgba(14,116,144,0.92), rgba(15,23,42,0.94));
+    border: 1.5px solid #38bdf8; border-radius: 14px; padding: 6px 10px;
+    font-size: 11px; font-weight: 700; color: #e0f2fe; pointer-events: auto;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+  }
+  #gpsArrow {
+    display: inline-block; font-size: 16px; color: #38bdf8;
+    transition: transform 0.1s linear; min-width: 18px; text-align: center;
+  }
+  #gpsText { flex: 1; line-height: 1.25; }
+  #clearPinBtn {
+    background: rgba(239,68,68,0.85); color: #fff; border: none; border-radius: 50%;
+    width: 20px; height: 20px; font-size: 11px; font-weight: 800; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .location-pill {
+    background: rgba(24,14,8,0.84); border: 1.5px solid rgba(255,209,102,0.55);
+    backdrop-filter: blur(8px); border-radius: 14px; padding: 7px 12px;
+    max-width: 230px; pointer-events: auto; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  .loc-name { font-size: 13px; font-weight: 700; color: #ffd166; }
+  .loc-sub { font-size: 10px; color: #e8d5b5; margin-top: 1px; }
+
+  .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
+  .stat-row {
+    display: flex; gap: 6px; align-items: center; background: rgba(24,14,8,0.84);
+    border: 1.5px solid rgba(255,209,102,0.5); border-radius: 999px; padding: 5px 11px;
+    font-size: 12px; font-weight: 700; backdrop-filter: blur(8px);
+  }
+  .icon-btns { display: flex; gap: 6px; }
+  .mini-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(255,209,102,0.65);
+    background: rgba(28,16,10,0.88); color: #ffd166; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .mini-btn:active { transform: scale(0.92); }
+
+  /* Floating Mini Mobile Phone Button (Side Widget) */
+  #phoneToggleBtn {
+    position: fixed; right: 12px; top: 50%; transform: translateY(-50%); z-index: 60;
+    width: 54px; height: 92px; border-radius: 16px;
+    background: linear-gradient(180deg, #1b263b, #0d1b2a);
+    border: 2.5px solid #ffd166; box-shadow: 0 6px 24px rgba(0,0,0,0.6), 0 0 14px rgba(255,209,102,0.35);
+    color: #ffd166; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; padding: 6px 2px;
+    transition: transform 0.15s;
+  }
+  #phoneToggleBtn:hover { transform: translateY(-50%) scale(1.06); }
+  .phone-notch { width: 18px; height: 3px; border-radius: 2px; background: #415a77; }
+  .phone-screen-icon { font-size: 22px; }
+  .phone-caption { font-size: 9px; font-weight: 700; color: #ffe4b5; line-height: 1.1; text-align: center; }
+
+  /* Phone Drawer Modal */
+  #phoneDrawer {
+    position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 120;
+    width: min(300px, calc(100vw - 28px)); max-height: 82vh;
+    background: linear-gradient(180deg, #111827, #1f140d);
+    border: 3px solid #ffd166; border-radius: 26px; overflow: hidden;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.78); display: none; flex-direction: column;
+  }
+  #phoneDrawer.open { display: flex; }
+  .phone-header {
+    background: #0d1321; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(255,209,102,0.28); font-size: 12px; font-weight: 700; color: #ffd166;
+  }
+  .phone-tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(0,0,0,0.35); border-bottom: 1px solid rgba(255,209,102,0.2); }
+  .p-tab {
+    padding: 8px 4px; font-size: 10px; font-weight: 700; color: #cbd5e1;
+    background: none; border: none; cursor: pointer; text-align: center;
+  }
+  .p-tab.active { color: #ffd166; background: rgba(255,209,102,0.14); border-bottom: 2px solid #ffd166; }
+  .phone-body { padding: 12px; overflow-y: auto; max-height: 55vh; display: flex; flex-direction: column; gap: 8px; }
+  .v-card, .t-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,209,102,0.28);
+    border-radius: 12px; padding: 9px 11px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; transition: background 0.12s;
+  }
+  .v-card:hover, .t-card:hover { background: rgba(255,209,102,0.16); }
+  .v-info h4 { font-size: 13px; color: #ffd166; }
+  .v-info span { font-size: 10px; color: #d6ccc2; }
+  .v-btn { background: #e65c00; color: #fff; border: none; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .close-phone { background: none; border: none; color: #ffd166; font-size: 18px; cursor: pointer; padding: 0 4px; }
+
+  /* Action Prompt Banner (Bottom Center) */
+  #actionPrompt {
+    position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%); z-index: 65;
+    display: none; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, rgba(255,140,0,0.94), rgba(190,45,0,0.94));
+    border: 2px solid #ffd166; border-radius: 999px; padding: 10px 20px;
+    font-size: 14px; font-weight: 800; color: #fff; cursor: pointer;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.55); animation: bob 1.4s infinite ease-in-out;
+  }
+  @keyframes bob { 0%,100%{ transform: translateX(-50%) translateY(0);} 50%{ transform: translateX(-50%) translateY(-4px);} }
+
+  /* Active Ride Bar */
+  #rideBar {
+    position: fixed; top: 82px; left: 50%; transform: translateX(-50%); z-index: 62;
+    display: none; align-items: center; gap: 10px;
+    background: rgba(15,23,42,0.9); border: 1.5px solid #38bdf8; border-radius: 999px;
+    padding: 7px 14px; font-size: 12px; font-weight: 700; color: #e0f2fe;
+  }
+  #rideBar button {
+    background: #ef4444; color: #fff; border: none; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Speedometer */
+  #speedo {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 50;
+    background: rgba(20,12,8,0.82); border: 1.5px solid rgba(255,209,102,0.5);
+    border-radius: 14px; padding: 4px 14px; font-size: 12px; font-weight: 700; color: #ffd166;
+    display: none; gap: 10px; align-items: center;
+  }
+
+  /* Mobile Joystick & Controls */
+  #joystickZone {
+    position: fixed; bottom: 20px; left: 18px; width: 118px; height: 118px; z-index: 55;
+    border-radius: 50%; background: rgba(255,209,102,0.12); border: 2px solid rgba(255,209,102,0.42);
+    touch-action: none; display: flex; align-items: center; justify-content: center;
+  }
+  #joystickKnob {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffe08a, #d96b00);
+    border: 2px solid #fff3cd; box-shadow: 0 4px 12px rgba(0,0,0,0.45); pointer-events: none;
+  }
+  #mobileRightBtns {
+    position: fixed; bottom: 24px; right: 18px; z-index: 55; display: flex; gap: 8px; align-items: flex-end;
+  }
+  .ctrl-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(24,14,8,0.85); border: 2px solid rgba(255,209,102,0.7);
+    color: #ffd166; font-size: 18px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  .ctrl-circle span { font-size: 8px; line-height: 1; }
+  .ctrl-circle:active { transform: scale(0.92); background: rgba(255,140,0,0.35); }
+
+  /* Darshan / Food / Map Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200; background: rgba(8,4,2,0.82);
+    backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: linear-gradient(180deg, #2a1409, #150904); border: 2.5px solid #ffd166;
+    border-radius: 22px; width: min(460px, 100%); max-height: 88vh; overflow-y: auto;
+    box-shadow: 0 18px 60px rgba(0,0,0,0.85); position: relative;
+  }
+  .modal-img-wrap { position: relative; width: 100%; height: 220px; overflow: hidden; border-radius: 19px 19px 0 0; background: #1c0f08; }
+  .modal-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .modal-img-fallback {
+    width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #5c1f06, #9c3d0c, #d97706); color: #fff8e7; font-size: 16px; font-weight: 700; text-align: center; padding: 16px;
+  }
+  .modal-body { padding: 16px; }
+  .modal-title { font-size: 20px; font-weight: 800; color: #ffd166; }
+  .modal-subtitle { font-size: 12px; color: #fcd34d; margin: 2px 0 8px; }
+  .modal-desc { font-size: 13px; color: #f5ebe0; line-height: 1.55; margin-bottom: 12px; }
+  .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .primary-btn {
+    flex: 1; background: linear-gradient(135deg, #ff9500, #d9480f); color: #fff;
+    border: 1.5px solid #ffd166; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .secondary-btn {
+    background: rgba(255,255,255,0.1); color: #ffe4b5; border: 1px solid rgba(255,209,102,0.45);
+    border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .food-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .food-item {
+    background: rgba(255,209,102,0.1); border: 1px solid rgba(255,209,102,0.38);
+    border-radius: 12px; padding: 10px; cursor: pointer; text-align: left; color: #fff;
+  }
+  .food-item:hover { background: rgba(255,209,102,0.22); }
+  .food-item b { display: block; color: #ffd166; font-size: 13px; }
+  .food-item small { color: #e8d5b5; font-size: 11px; }
+
+  /* Full Map Modal */
+  #fullMapCanvas { width: 100%; height: 320px; border-radius: 14px; background: #1c130c; border: 1px solid rgba(255,209,102,0.4); cursor: pointer; }
+
+  /* Toast */
+  #toast {
+    position: fixed; top: 135px; left: 50%; transform: translateX(-50%); z-index: 250;
+    background: rgba(15,23,42,0.92); border: 1.5px solid #ffd166; color: #fff;
+    padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    display: none; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,0.5); text-align: center;
+  }
+
+  /* Flower petals overlay */
+  .petal {
+    position: fixed; top: -24px; font-size: 20px; z-index: 300; pointer-events: none;
+    animation: fallPetal 2.4s linear forwards;
+  }
+  @keyframes fallPetal {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(540deg); opacity: 0.15; }
+  }
+  @media (max-width: 520px) {
+    #minimapWrap { width: 98px; height: 98px; }
+    #joystickZone { width: 98px; height: 98px; bottom: 16px; left: 12px; }
+    #joystickKnob { width: 40px; height: 40px; }
+    .ctrl-circle { width: 46px; height: 46px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- Start Screen -->
+<div id="startScreen">
+  <div class="om-badge">ॐ</div>
+  <h1>काशी यात्रा 3D — वाराणसी एक्सप्लोरर</h1>
+  <p class="sub">पूरे बनारस की सैर करें! श्री काशी विश्वनाथ कॉरिडोर के चारों गेट, मणिकर्णिका व नमो घाट, कैंट रेलवे स्टेशन की ट्रेन, वाराणसी रोपवे, कचौड़ी गली, दुर्गा कुंड, मानस मंदिर, बड़ी पियरी, चौकाघाट और हथुआ मार्केट — सब एक ही 3D दुनिया में!</p>
+  <div class="feature-chips">
+    <span class="f-chip">🛕 असली फोटो के साथ मंदिर दर्शन</span>
+    <span class="f-chip">🚡 कैंट–गोदौलिया रोपवे सवारी</span>
+    <span class="f-chip">🚆 वाराणसी जंक्शन ट्रेन</span>
+    <span class="f-chip">📱 साइड मोबाइल से कार/बाइक मंगाएं</span>
+    <span class="f-chip">🥟 कचौड़ी गली भोजन</span>
+    <span class="f-chip">🌅 सुबह/दोपहर/शाम/गंगा आरती मोड</span>
+  </div>
+  <button id="startBtn">हर हर महादेव — यात्रा शुरू करें</button>
+</div>
+
+<!-- HUD Top -->
+<div id="hudTop">
+  <div class="hud-left">
+    <div id="minimapWrap" title="गोल मैप खोलें और पिन लगाएं">
+      <canvas id="minimapCanvas" width="130" height="130"></canvas>
+      <div class="minimap-label">पिन मैप 📍</div>
+    </div>
+    <div class="location-pill">
+      <div class="loc-name" id="locName">गोदौलिया चौक</div>
+      <div class="loc-sub" id="locSub">काशी विश्वनाथ गेट 2 के पास</div>
+    </div>
+    <div id="gpsBanner">
+      <span id="gpsArrow">➤</span>
+      <span id="gpsText">📍 पिन सेट</span>
+      <button id="clearPinBtn" title="पिन हटाएं">✕</button>
+    </div>
+  </div>
+  <div class="hud-right">
+    <div class="stat-row">
+      <span id="coinVal">₹500</span>
+      <span>•</span>
+      <span id="darshanVal">🙏 0</span>
+      <span>•</span>
+      <span id="energyVal">⚡ 100%</span>
+    </div>
+    <div class="icon-btns">
+      <button class="mini-btn" id="timeBtn" title="समय बदलें (सुबह/शाम/रात)">🌅</button>
+      <button class="mini-btn" id="muteBtn" title="आवाज़ चालू/बंद">🔊</button>
+      <button class="mini-btn" id="camBtn" title="कैमरा एंगल">🎥</button>
+    </div>
+  </div>
+</div>
+
+<!-- Active Ride Bar -->
+<div id="rideBar">
+  <span id="rideText">🚡 रोपवे सवारी चालू</span>
+  <button id="exitRideBtn">उतरें</button>
+</div>
+
+<!-- Action Prompt -->
+<button id="actionPrompt">🙏 दर्शन करें (E)</button>
+
+<!-- Speedometer -->
+<div id="speedo">
+  <span id="vehName">पैदल</span>
+  <span id="speedVal">0 km/h</span>
+</div>
+
+<!-- Mini Side Mobile Phone -->
+<button id="phoneToggleBtn" title="स्मार्टफोन खोलें — गाड़ी मंगाएं, मैप व टिकट">
+  <div class="phone-notch"></div>
+  <div class="phone-screen-icon">📱</div>
+  <div class="phone-caption">काशी<br>फोन</div>
+</button>
+
+<!-- Phone Drawer -->
+<div id="phoneDrawer">
+  <div class="phone-header">
+    <span>📱 काशी स्मार्ट फोन • 5G</span>
+    <button class="close-phone" id="closePhoneBtn">✕</button>
+  </div>
+  <div class="phone-tabs">
+    <button class="p-tab active" data-tab="vehicles">🚗 गाड़ी</button>
+    <button class="p-tab" data-tab="places">📍 जगहें</button>
+    <button class="p-tab" data-tab="tickets">🚡 टिकट</button>
+    <button class="p-tab" data-tab="stats">🙏 स्कोर</button>
+  </div>
+  <div class="phone-body" id="phoneBody"></div>
+</div>
+
+<!-- On-screen Mobile Controls -->
+<div id="joystickZone"><div id="joystickKnob"></div></div>
+<div id="mobileRightBtns">
+  <button class="ctrl-circle" id="hornBtn">📯<span>हॉर्न</span></button>
+  <button class="ctrl-circle" id="boostBtn">⚡<span>रफ़्तार</span></button>
+</div>
+
+<!-- Darshan / Landmark Modal -->
+<div class="modal-backdrop" id="darshanModal">
+  <div class="modal-card">
+    <div class="modal-img-wrap">
+      <img id="darshanImg" alt="मंदिर दर्शन" referrerpolicy="no-referrer">
+      <div class="modal-img-fallback" id="darshanFallback">
+        <div style="font-size:46px;margin-bottom:8px;">🛕</div>
+        <div id="fallbackTitle">श्री काशी विश्वनाथ धाम</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="darshanTitle">श्री काशी विश्वनाथ मंदिर</div>
+      <div class="modal-subtitle" id="darshanSub">ज्योतिर्लिंग दर्शन • काशी विश्वनाथ कॉरिडोर</div>
+      <div class="modal-desc" id="darshanDesc"></div>
+      <div class="modal-actions">
+        <button class="primary-btn" id="prayBtn">🔔 घंटी बजाएं व पुष्प अर्पित करें</button>
+        <button class="secondary-btn" id="closeDarshanBtn">बंद करें</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Kachori Gali Food Modal -->
+<div class="modal-backdrop" id="foodModal">
+  <div class="modal-card">
+    <div class="modal-body">
+      <div class="modal-title">🥟 कचौड़ी गली — बनारसी स्वाद</div>
+      <div class="modal-subtitle">गरमा-गरम खाना खाएं और ऊर्जा (Energy) बढ़ाएं</div>
+      <div class="food-grid" id="foodGrid"></div>
+      <button class="secondary-btn" style="width:100%;" id="closeFoodBtn">बाहर निकलें</button>
+    </div>
+  </div>
+</div>
+
+<!-- Full Map Modal -->
+<div class="modal-backdrop" id="fullMapModal">
+  <div class="modal-card">
+    <div class="modal-body">
+      <div class="modal-title">🗺️ वाराणसी GPS मैप — पिन लगाएं</div>
+      <div class="modal-subtitle">मैप पर कहीं भी टैप करके पिन सेट करें और बाइक, कार या पैदल जाएँ</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button class="primary-btn" id="modePinBtn" style="padding:7px 10px;font-size:12px;">📍 पिन लगाएं (रास्ता देखें)</button>
+        <button class="secondary-btn" id="modeTpBtn" style="padding:7px 10px;font-size:12px;">⚡ सीधे जाएं</button>
+      </div>
+      <canvas id="fullMapCanvas" width="420" height="320"></canvas>
+      <div id="mapLegend" style="font-size:11px;color:#e8d5b5;margin:8px 0;">
+        🟠 मंदिर • 🔵 घाट • 🟡 बाज़ार/मोहल्ला • 🟣 रोपवे/रेलवे • 🟢 स्कूल/कॉलेज • 📍 हरा/नीला पिन
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="secondary-btn" style="flex:1;display:none;" id="goToPinBtn">⚡ पिन पर सीधे जाएं</button>
+        <button class="secondary-btn" style="flex:1;" id="removePinModalBtn">🗑️ पिन हटाएं</button>
+        <button class="secondary-btn" style="flex:1;" id="closeMapBtn">बंद करें</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  // ---------------- Verified Varanasi Data & Real Photos ----------------
+  const REAL_PHOTOS = {
+    vishwanath: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Kashi_Vishwanath.jpg',
+    durga: 'https://s7ap1.scene7.com/is/image/incredibleindia/durga-temple-varanasi-6-attr-hero?qlt=82&ts=1727353607687',
+    manas: 'https://kashiyatra.in/wp-content/uploads/2024/03/Tulsi-manas-mandir-990x490.jpg',
+    namo: 'https://kashi.gov.in/cmsadmin/getApiFile/CMS/677b7d159a0661736146197~jpg',
+    kaalbhairav: 'https://kashi.gov.in/cmsadmin/getApiFile/CMS/68c41e247116b1757683236~jpg',
+    sankat: 'https://upload.wikimedia.org/wikipedia/commons/2/24/Sankat_Mochan_temple_entrance%2C_Varanasi_-_IRCTC_2017_%281%29.jpg',
+    manikarnika: 'https://cdn.getyourguide.com/img/tour/507d9e404184eab54fc7b3c583cac6c5384d5128eb651a66e03174323fb77d15.jpeg/148.jpg',
+    dashashwamedh: 'https://kashiyatra.in/wp-content/uploads/2023/10/dashashwamedh-ghat-evening-ganga-aarti.jpg'
+  };
+
+  // Spatial map: X West(-) -> East(+) toward Ganga, Z North(-) -> South(+)
+  const PLACES = [
+    // Vishwanath Corridor & 4 Gates
+    { id:'kv_main', name:'श्री काशी विश्वनाथ मंदिर', cat:'temple', x:78, z:20, sub:'मुख्य स्वर्ण शिखर • ज्योतिर्लिंग दर्शन', photo:REAL_PHOTOS.vishwanath, desc:'काशी के अधिष्ठाता भगवान शिव के द्वादश ज्योतिर्लिंगों में प्रमुख। चुनार के लाल बलुआ पत्थर से बना भव्य कॉरिडोर सीधे माँ गंगा से जुड़ा है।', action:'darshan', radius:12 },
+    { id:'kv_g1', name:'विश्वनाथ गेट नंबर 1', cat:'gate', x:90, z:26, sub:'ढुंढिराज गणेश / गंगा साइड प्रवेश', photo:REAL_PHOTOS.vishwanath, desc:'मंगला आरती एवं गंगा घाट की ओर से कॉरिडोर में प्रवेश करने का ऐतिहासिक द्वार।', action:'darshan', radius:8 },
+    { id:'kv_g2', name:'विश्वनाथ गेट नंबर 2', cat:'gate', x:64, z:32, sub:'सरस्वती फाटक / गोदौलिया साइड', photo:REAL_PHOTOS.vishwanath, desc:'गोदौलिया चौक से फूल-प्रसाद की गलियों से होते हुए सीधे धाम पहुंचने का मार्ग।', action:'darshan', radius:8 },
+    { id:'kv_g3', name:'विश्वनाथ गेट नंबर 3', cat:'gate', x:66, z:8, sub:'चौक / मैदागिन शॉर्टकट मार्ग', photo:REAL_PHOTOS.vishwanath, desc:'मैदागिन और चौक के स्थानीय निवासियों द्वारा उपयोग किया जाने वाला शांत प्रवेश द्वार।', action:'darshan', radius:8 },
+    { id:'kv_g4', name:'विश्वनाथ गेट नंबर 4 (मेन गेट)', cat:'gate', x:62, z:18, sub:'ज्ञानवापी हेल्पडेस्क, लॉकर व सुगम दर्शन', photo:REAL_PHOTOS.vishwanath, desc:'सबसे चौड़ा मुख्य शहर प्रवेश द्वार जहाँ सुगम दर्शन काउंटर, हेल्पडेस्क व फ्री लॉकर सुविधा है।', action:'darshan', radius:8 },
+    { id:'ganga_dwar', name:'गंगा द्वार (ललिता घाट)', cat:'ghat', x:104, z:22, sub:'कॉरिडोर का भव्य नदी द्वार', photo:REAL_PHOTOS.vishwanath, desc:'नाव से उतरकर सीधे काशी विश्वनाथ कॉरिडोर में प्रवेश करने वाला सुंदर द्वार।', action:'darshan', radius:9 },
+
+    // Ghats
+    { id:'namo', name:'नमो घाट', cat:'ghat', x:106, z:-132, sub:'नमस्ते स्कल्प्चर व राजघाट पुल', photo:REAL_PHOTOS.namo, desc:'वाराणसी का सबसे आधुनिक घाट — तीन विशाल नमस्ते मुद्राओं वाली मूर्तियाँ, मालवीय ब्रिज और सूर्यास्त का अद्भुत दृश्य।', action:'darshan', radius:15 },
+    { id:'manikarnika', name:'मणिकर्णिका घाट', cat:'ghat', x:108, z:-10, sub:'महाश्मशान व मुक्ति का घाट', photo:REAL_PHOTOS.manikarnika, desc:'काशी के सबसे प्राचीन और पवित्र घाटों में से एक, जहाँ निरंतर शिव-भक्ति और मोक्ष की परंपरा चलती है।', action:'darshan', radius:12 },
+    { id:'dashashwamedh', name:'दशाश्वमेध घाट', cat:'ghat', x:108, z:44, sub:'विश्व प्रसिद्ध संध्या गंगा आरती', photo:REAL_PHOTOS.dashashwamedh, desc:'हर शाम दीपों, शंखनाद और वैदिक मंत्रों के साथ भव्य गंगा आरती का स्थल।', action:'darshan', radius:13 },
+
+    // Temples
+    { id:'kaal_bhairav', name:'श्री काल भैरव मंदिर', cat:'temple', x:46, z:-34, sub:'काशी के कोतवाल • मैदागिन', photo:REAL_PHOTOS.kaalbhairav, desc:'मान्यता है कि काशी में किसी भी कार्य या दर्शन से पहले काशी के कोतवाल बाबा काल भैरव का आशीर्वाद लेना आवश्यक है।', action:'darshan', radius:11 },
+    { id:'durga_kund', name:'दुर्गा कुंड मंदिर', cat:'temple', x:46, z:108, sub:'लाल पत्थर का शक्तिपीठ व पवित्र कुंड', photo:REAL_PHOTOS.durga, desc:'18वीं शताब्दी में निर्मित भव्य लाल शिखर वाला माँ दुर्गा का मंदिर जिसके बगल में विशाल ऐतिहासिक कुंड है।', action:'darshan', radius:13 },
+    { id:'tulsi_manas', name:'तुलसी मानस मंदिर', cat:'temple', x:22, z:128, sub:'संगमरमर पर अंकित रामचरितमानस', photo:REAL_PHOTOS.manas, desc:'जहाँ गोस्वामी तुलसीदास जी ने रामचरितमानस की रचना की; दीवारों पर चौपाइयाँ उत्कीर्ण हैं।', action:'darshan', radius:12 },
+    { id:'sankat_mochan', name:'संकट मोचन मंदिर', cat:'temple', x:68, z:138, sub:'बाबा हनुमान का पावन धाम', photo:REAL_PHOTOS.sankat, desc:'तुलसीदास जी द्वारा स्थापित प्रसिद्ध हनुमान मंदिर — शांति, भक्ति और लड्डू प्रसाद के लिए विश्वविख्यात।', action:'darshan', radius:13 },
+
+    // Famous Galis, Markets & Mohallas
+    { id:'kachori', name:'कचौड़ी गली', cat:'market', x:62, z:36, sub:'बनारसी कचौड़ी-सब्ज़ी, लस्सी व मलइयो', action:'food', radius:9 },
+    { id:'chowk', name:'चौक व घुघराली गली', cat:'market', x:36, z:4, sub:'पारंपरिक साड़ियाँ, पीतल व तंग गलियाँ', radius:12 },
+    { id:'godowlia', name:'गोदौलिया चौक', cat:'market', x:48, z:48, sub:'पुराने बनारस का हृदय व रोपवे टर्मिनस', radius:11 },
+    { id:'maidagin', name:'मैदागिन चौराहा', cat:'market', x:24, z:-24, sub:'टाउन हॉल व विश्वनाथ जाने का रास्ता', radius:12 },
+    { id:'lahurabir', name:'लहुराबीर', cat:'market', x:-46, z:-24, sub:'आज़ाद पार्क व व्यस्त शहर चौराहा', radius:12 },
+    { id:'hathua', name:'हथुआ मार्केट', cat:'market', x:-32, z:10, sub:'वाराणसी का प्रमुख शॉपिंग मार्केट', radius:11 },
+    { id:'pandariba', name:'पानदरीबा', cat:'market', x:8, z:-95, sub:'उत्तरी वाराणसी का ऐतिहासिक मोहल्ला', radius:12 },
+    { id:'badi_piyari', name:'बड़ी पियरी', cat:'market', x:-18, z:-66, sub:'पुराना बनारसी मोहल्ला व गलियाँ', radius:12 },
+    { id:'chaukaghat', name:'चौकाघाट', cat:'market', x:-66, z:-74, sub:'कैंट के पास प्रसिद्ध क्षेत्र व फ्लाईओवर मार्ग', radius:13 },
+    { id:'madiya', name:'मढ़िया क्षेत्र', cat:'market', x:-48, z:-50, sub:'व्यस्त मोहल्ला व संपर्क मार्ग', radius:11 },
+    { id:'ip_vijaya', name:'आईपी विजया मॉल', cat:'market', x:-16, z:82, sub:'भेलूपुर के पास आधुनिक शॉपिंग मॉल', radius:12 },
+
+    // Schools & Colleges
+    { id:'arya_mahila', name:'आर्य महिला पीजी कॉलेज', cat:'school', x:-4, z:-14, sub:'चेतगंज का प्रतिष्ठित महाविद्यालय', radius:11 },
+    { id:'queens', name:'क्वींस इंटर कॉलेज', cat:'school', x:-72, z:-8, sub:'वाराणसी का ऐतिहासिक सरकारी कॉलेज', radius:12 },
+    { id:'bhu', name:'बीएचयू (काशी हिंदू विश्वविद्यालय)', cat:'school', x:24, z:162, sub:'महामना मालवीय जी का भव्य परिसर', radius:15 },
+
+    // Transport Hubs (Train & Ropeway)
+    { id:'junction', name:'वाराणसी जंक्शन (कैंट स्टेशन)', cat:'transport', x:-122, z:-42, sub:'प्लेटफ़ॉर्म 1 — एक्सप्रेस ट्रेन में बैठें!', action:'train', radius:15 },
+    { id:'flyover', name:'कैंट फ्लाईओवर', cat:'transport', x:-82, z:-36, sub:'एलिवेटेड हाईवे — ऊपर ड्राइव करें', radius:14 },
+    { id:'rw_cantt', name:'कैंट रोपवे स्टेशन', cat:'ropeway', x:-106, z:-22, sub:'रोपवे स्टेशन 1 • टिकट लेकर बैठें', action:'ropeway', stationIdx:0, radius:11 },
+    { id:'rw_vidya', name:'विद्यापीठ रोपवे स्टेशन', cat:'ropeway', x:-68, z:14, sub:'रोपवे स्टेशन 2 • काशी विद्यापीठ', action:'ropeway', stationIdx:1, radius:10 },
+    { id:'rw_rathyatra', name:'रथयात्रा रोपवे स्टेशन', cat:'ropeway', x:-34, z:42, sub:'रोपवे स्टेशन 3 • सिगरा व रथयात्रा', action:'ropeway', stationIdx:2, radius:10 },
+    { id:'rw_girja', name:'गिरजाघर रोपवे स्टेशन', cat:'ropeway', x:12, z:48, sub:'रोपवे स्टेशन 4 • टर्निंग स्टेशन', action:'ropeway', stationIdx:3, radius:10 },
+    { id:'rw_godowlia', name:'गोदौलिया रोपवे स्टेशन', cat:'ropeway', x:46, z:52, sub:'रोपवे स्टेशन 5 • विश्वनाथ धाम द्वार', action:'ropeway', stationIdx:4, radius:10 }
+  ];
+
+  const ROPEWAY_STATIONS = [
+    new THREE.Vector3(-106, 13, -22),
+    new THREE.Vector3(-68, 13, 14),
+    new THREE.Vector3(-34, 13, 42),
+    new THREE.Vector3(12, 13, 48),
+    new THREE.Vector3(46, 13, 52)
+  ];
+
+  const FOODS = [
+    { name:'कचौड़ी-सब्ज़ी', price:40, energy:45, icon:'🥟', desc:'हींग वाली खस्ता कचौड़ी व चटपटी आलू सब्ज़ी' },
+    { name:'बनारसी लस्सी', price:30, energy:35, icon:'🥛', desc:'कुल्हड़ में मलाईदार ठंडी केसर लस्सी' },
+    { name:'मलइयो', price:50, energy:40, icon:'🍧', desc:'ओस से बनी बादल जैसी बनारसी मिठाई' },
+    { name:'बनारसी पान', price:20, energy:20, icon:'🍃', desc:'मीठा गुलकंद बनारसी पान — वाह!' }
+  ];
+
+  const VEHICLES = [
+    { id:'walk', name:'पैदल चलें', icon:'🚶', speed:16, desc:'गलियों में आराम से टहलें' },
+    { id:'erickshaw', name:'बनारसी ई-रिक्शा', icon:'🛺', speed:30, desc:'हर गली-चौक के लिए बेस्ट' },
+    { id:'bike', name:'सुपरबाइक (Sports Bike)', icon:'🏍️', speed:58, desc:'तेज़ रफ़्तार और फुर्तीली' },
+    { id:'car', name:'लग्ज़री स्पोर्ट्स कार', icon:'🚗', speed:68, desc:'हाई-स्पीड फ्लाईओवर राइड!' }
+  ];
+
+  // ---------------- Audio (Web Audio API) ----------------
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function playTone(freq, dur, type='sine', vol=0.14) {
+    if (muted || !audioCtx) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+  function playBell() {
+    playTone(1046, 1.4, 'sine', 0.2);
+    setTimeout(()=>playTone(1568, 1.0, 'triangle', 0.1), 40);
+    setTimeout(()=>playTone(523, 1.8, 'sine', 0.12), 20);
+  }
+  function playHorn() {
+    if (state.vehicle === 'bike') { playTone(520, 0.22, 'sawtooth', 0.1); }
+    else if (state.vehicle === 'car') { playTone(380, 0.28, 'sawtooth', 0.12); setTimeout(()=>playTone(475, 0.28, 'sawtooth', 0.1), 40); }
+    else { playTone(660, 0.18, 'triangle', 0.12); }
+  }
+  function playWhistle() {
+    playTone(440, 0.7, 'sawtooth', 0.1);
+    playTone(554, 0.7, 'triangle', 0.08);
+  }
+  function playChime() { playTone(784, 0.2, 'sine', 0.12); setTimeout(()=>playTone(1046, 0.3, 'sine', 0.14), 100); }
+
+  // ---------------- Game State ----------------
+  const state = {
+    started: false,
+    coins: 500,
+    energy: 100,
+    darshanSet: new Set(),
+    foodsEaten: 0,
+    hasRopewayPass: false,
+    vehicle: 'walk',
+    riding: null, // 'train' | 'ropeway' | null
+    ropewayT: 0,
+    trainT: 0,
+    timeMode: 0, // 0 Morning, 1 Noon, 2 Evening Aarti, 3 Night
+    camMode: 0,  // 0 Chase, 1 High, 2 Close
+    speed: 0,
+    yaw: 0,
+    nearestPlace: null,
+    gpsPin: null,      // { x, z, name }
+    mapClickMode: 'pin' // 'pin' | 'teleport'
+  };
+
+  // ---------------- Three.js Setup ----------------
+  const canvas = document.getElementById('gameCanvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xffc996);
+  scene.fog = new THREE.FogExp2(0xf2b580, 0.0028);
+
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.5, 650);
+
+  const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x6c4c38, 0.9);
+  scene.add(hemiLight);
+  const sunLight = new THREE.DirectionalLight(0xffe2ad, 1.15);
+  sunLight.position.set(120, 140, 60);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.camera.left = -190; sunLight.shadow.camera.right = 190;
+  sunLight.shadow.camera.top = 190; sunLight.shadow.camera.bottom = -190;
+  scene.add(sunLight);
+
+  function onResize() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+  window.addEventListener('resize', onResize);
+  onResize();
+
+  // Helper material builder
+  const mat = (c, rough=0.8, metal=0.05, em=0) => new THREE.MeshStandardMaterial({ color:c, roughness:rough, metalness:metal, emissive:em });
+  const box = (w,h,d,m,x,y,z) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m);
+    mesh.position.set(x,y,z); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); return mesh;
+  };
+  function makeSign(text, bg='#5a1f06', fg='#ffd166', w=10, h=2.4) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,512,128);
+    ctx.strokeStyle = fg; ctx.lineWidth = 8; ctx.strokeRect(6,6,500,116);
+    ctx.fillStyle = fg; ctx.font = 'bold 42px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 256, 66);
+    const tex = new THREE.CanvasTexture(c);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+    sp.scale.set(w, h, 1);
+    return sp;
+  }
+
+  // ---------------- Ground & Ganga River ----------------
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(460, 460), mat(0xd1b393, 0.95));
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+
+  // Sacred Ganga River along East edge (x = 120 to 250)
+  const gangaMat = new THREE.MeshStandardMaterial({ color:0x1b7a9c, roughness:0.18, metalness:0.35, emissive:0x052c3b });
+  const ganga = new THREE.Mesh(new THREE.PlaneGeometry(140, 460), gangaMat);
+  ganga.rotation.x = -Math.PI/2; ganga.position.set(188, 0.08, 0); scene.add(ganga);
+
+  // Ghat stone steps along x = 104..118
+  for (let s=0; s<4; s++) {
+    const step = new THREE.Mesh(new THREE.BoxGeometry(5, 0.35, 360), mat(0xc7a37e));
+    step.position.set(103 + s*4.2, 0.15 + (3-s)*0.22, 0); step.receiveShadow = true; scene.add(step);
+  }
+
+  // Malviya / Rajghat Bridge near Namo Ghat
+  box(155, 2, 10, mat(0x52525b), 165, 11, -155);
+  box(4, 12, 4, mat(0x71717a), 115, 5, -155);
+  box(4, 12, 4, mat(0x71717a), 160, 5, -155);
+
+  // Main Roads
+  function road(x1,z1,x2,z2,w=7,y=0.14,col=0x403d39) {
+    const dx = x2-x1, dz = z2-z1, len = Math.hypot(dx,dz);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), mat(col, 0.92));
+    m.rotation.x = -Math.PI/2; m.rotation.z = -Math.atan2(dx, dz);
+    m.position.set((x1+x2)/2, y, (z1+z2)/2); m.receiveShadow = true; scene.add(m);
+  }
+  road(-122,-42, 46,52, 8);       // Cantt -> Lahurabir -> Godowlia
+  road(-66,-74, 48,48, 7);        // Chaukaghat -> Maidagin -> Godowlia
+  road(24,-24, 106,-132, 6.5);    // Maidagin -> Namo Ghat
+  road(-46,-24, 24,-24, 7);       // Lahurabir -> Maidagin
+  road(48,48, 46,108, 7);         // Godowlia -> Durga Kund
+  road(46,108, 24,162, 7.5);      // Durga Kund -> BHU
+  road(22,128, 68,138, 6);        // Tulsi Manas -> Sankat Mochan
+  road(-34,42, -16,82, 6.5);      // Rath Yatra -> IP Vijaya Mall
+  road(-16,82, 46,108, 6.5);      // IP Vijaya Mall -> Durga Kund
+  road(-122,-42, -66,-74, 6.5);   // Junction -> Chaukaghat
+  road(-66,-74, 8,-95, 6);        // Chaukaghat -> Pandariba
+
+  // ---------------- Iconic Buildings & Landmarks ----------------
+  // Cantt Flyover (Elevated)
+  box(76, 1.4, 9, mat(0x57534e), -82, 7.2, -36);
+  for (let px=-112; px<=-52; px+=20) box(2.5, 7.5, 2.5, mat(0x78716c), px, 3.6, -36);
+  // Flyover Ramps
+  const rW = box(18, 1.2, 8.5, mat(0x57534e), -128, 3.6, -36); rW.rotation.z = 0.42;
+  const rE = box(18, 1.2, 8.5, mat(0x57534e), -36, 3.6, -36); rE.rotation.z = -0.42;
+
+  // Kashi Vishwanath Corridor + Golden Shikhar + 4 Gates
+  box(38, 0.4, 34, mat(0xdcb48c), 80, 0.25, 20); // sandstone plaza
+  box(16, 8, 16, mat(0xbd6e3a), 78, 4, 20);      // main sanctum base
+  const kvDome = new THREE.Mesh(new THREE.ConeGeometry(6.5, 16, 8), mat(0xffbf00, 0.25, 0.85, 0x332200));
+  kvDome.position.set(78, 16, 20); kvDome.castShadow = true; scene.add(kvDome);
+  const kvDome2 = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 12), mat(0xffd166, 0.2, 0.9, 0x221600));
+  kvDome2.position.set(84, 10.5, 22); scene.add(kvDome2);
+  // 4 Gates of Vishwanath
+  [[90,26,'गेट 1'],[64,32,'गेट 2'],[66,8,'गेट 3'],[62,18,'गेट 4']].forEach(([gx,gz,lbl])=>{
+    box(3.5, 7, 3.5, mat(0xc86d3b), gx, 3.5, gz);
+    const sp = makeSign(lbl, '#6a1b04', '#ffd166', 6, 1.6); sp.position.set(gx, 9.5, gz); scene.add(sp);
+  });
+
+  // Namo Ghat Giant Namaste Sculptures
+  for (let i=-1; i<=1; i++) {
+    const sc = i===0 ? 1.25 : 0.9;
+    const hL = box(1.3*sc, 10*sc, 2.2*sc, mat(0x6d4c41,0.35,0.6), 112, 5*sc, -132 + i*8);
+    hL.rotation.x = 0.28;
+    const hR = box(1.3*sc, 10*sc, 2.2*sc, mat(0x6d4c41,0.35,0.6), 112, 5*sc, -129.2 + i*8);
+    hR.rotation.x = -0.28;
+  }
+
+  // Durga Kund Mandir (Deep Red) + Sacred Pond
+  box(14, 7, 14, mat(0xa81616), 46, 3.5, 108);
+  const durgaSpire = new THREE.Mesh(new THREE.ConeGeometry(6.2, 15, 6), mat(0xc91d1d));
+  durgaSpire.position.set(46, 14, 108); scene.add(durgaSpire);
+  const kund = new THREE.Mesh(new THREE.BoxGeometry(20, 0.3, 18), mat(0x1f6f5c,0.2,0.3));
+  kund.position.set(66, 0.15, 108); scene.add(kund);
+
+  // Tulsi Manas Mandir (White Marble)
+  box(18, 8.5, 16, mat(0xf5f5f4), 22, 4.25, 128);
+  box(19, 1.2, 17, mat(0xb91c1c), 22, 8.8, 128);
+
+  // Sankat Mochan Mandir (Warm Saffron)
+  box(16, 7.5, 14, mat(0xfbbf24), 68, 3.75, 138);
+  const smRoof = new THREE.Mesh(new THREE.ConeGeometry(6.5, 10, 4), mat(0xd97706));
+  smRoof.position.set(68, 11.5, 138); smRoof.rotation.y = Math.PI/4; scene.add(smRoof);
+
+  // Kaal Bhairav Mandir
+  box(12, 6.5, 12, mat(0x7c2d12), 46, 3.25, -34);
+  const kbDome = new THREE.Mesh(new THREE.ConeGeometry(4.8, 9, 6), mat(0x9a3412));
+  kbDome.position.set(46, 10, -34); scene.add(kbDome);
+
+  // Varanasi Junction (Cantt Railway Station)
+  box(34, 9, 14, mat(0xb45309), -122, 4.5, -42);
+  box(36, 1.6, 16, mat(0xfef3c7), -122, 9.2, -42);
+  box(42, 0.6, 6, mat(0x9ca3af), -122, 0.3, -53); // Platform
+
+  // IP Vijaya Mall (Modern Glass)
+  box(22, 13, 18, mat(0x38bdf8, 0.15, 0.7), -16, 6.5, 82);
+  box(23, 1.2, 19, mat(0x1e293b), -16, 13.2, 82);
+
+  // BHU Gate
+  box(4, 12, 4, mat(0x92400e), 14, 6, 162);
+  box(4, 12, 4, mat(0x92400e), 34, 6, 162);
+  box(26, 3, 4, mat(0xd97706), 24, 12, 162);
+
+  // Kachori Gali + Hanging Garland Arches
+  for (let i=0; i<3; i++) {
+    box(1.5, 5.5, 1.5, mat(0xe65100), 58+i*4, 2.75, 34);
+    box(1.5, 5.5, 1.5, mat(0xe65100), 58+i*4, 2.75, 38.5);
+  }
+  box(11, 0.6, 5.2, mat(0xff9800, 0.7, 0.05, 0x331900), 62, 5.6, 36.2);
+
+  // Floating Diyas on the Ganga
+  const diyas = [];
+  for (let i=0; i<28; i++) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.42, 6, 6), mat(0xffdd55, 0.3, 0.1, 0xff8800));
+    d.position.set(126 + Math.random()*38, 0.45, -120 + Math.random()*250);
+    scene.add(d); diyas.push(d);
+  }
+
+  // City Buildings (Old Banaras Galis, Chowk, Badi Piyari, Chaukaghat, Pandariba, Hathua)
+  const bldgColors = [0xd6a57c, 0xc2875e, 0xe8d5b7, 0xb56d49, 0xdeb887, 0xf2ccb0, 0xa86c4d];
+  for (let i=0; i<115; i++) {
+    const bx = -105 + Math.random()*195;
+    const bz = -135 + Math.random()*285;
+    const nearPlace = PLACES.some(p => Math.hypot(bx-p.x, bz-p.z) < 13);
+    if (nearPlace || bx > 98) continue;
+    const w = 5 + Math.random()*6, h = 4.5 + Math.random()*9, d = 5 + Math.random()*6;
+    box(w, h, d, mat(bldgColors[i%bldgColors.length]), bx, h/2, bz);
+  }
+
+  // Trees (Ghats, BHU, Sankat Mochan)
+  for (let i=0; i<45; i++) {
+    const tx = -90 + Math.random()*185, tz = -125 + Math.random()*295;
+    if (tx > 96 || PLACES.some(p=>Math.hypot(tx-p.x,tz-p.z)<9)) continue;
+    box(0.8, 3.2, 0.8, mat(0x5c3a21), tx, 1.6, tz);
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(2.6, 8, 8), mat(0x2d6a4f));
+    leaf.position.set(tx, 4.4, tz); leaf.castShadow = true; scene.add(leaf);
+  }
+
+  // Landmark Floating Signs
+  PLACES.forEach(p => {
+    if (['kv_g1','kv_g2','kv_g3','kv_g4'].includes(p.id)) return;
+    const bg = p.cat==='temple'?'#6a1b04': p.cat==='ghat'?'#0c4a6e': p.cat==='ropeway'?'#4c1d95': p.cat==='transport'?'#1e293b': p.cat==='school'?'#14532d':'#78350f';
+    const sp = makeSign(p.name, bg, '#ffd166', 11.5, 2.3);
+    sp.position.set(p.x, p.cat==='ropeway'?18.5:15.5, p.z);
+    scene.add(sp);
+  });
+
+  // Glowing Trigger Rings for Interactive Spots
+  const rings = [];
+  PLACES.filter(p=>p.action).forEach(p => {
+    const col = p.action==='darshan'?0xffd166: p.action==='food'?0xff7b00: p.action==='train'?0x38bdf8:0xc084fc;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(2.4, 3.3, 28),
+      new THREE.MeshBasicMaterial({ color:col, side:THREE.DoubleSide, transparent:true, opacity:0.8 })
+    );
+    ring.rotation.x = -Math.PI/2; ring.position.set(p.x, 0.35, p.z);
+    scene.add(ring); rings.push(ring);
+  });
+
+  // ---------------- Kashi Ropeway Line + Moving Gondolas ----------------
+  const ropeCurve = new THREE.CatmullRomCurve3(ROPEWAY_STATIONS);
+  const ropeGeo = new THREE.TubeGeometry(ropeCurve, 64, 0.22, 6, false);
+  const ropeMesh = new THREE.Mesh(ropeGeo, mat(0x27272a, 0.4, 0.8));
+  scene.add(ropeMesh);
+
+  ROPEWAY_STATIONS.forEach(s => {
+    box(8, 12, 8, mat(0x6b21a8), s.x, 6, s.z);
+    box(9.5, 1.2, 9.5, mat(0xffd166), s.x, 12.2, s.z);
+  });
+
+  const gondolas = [];
+  for (let i=0; i<6; i++) {
+    const g = new THREE.Group();
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.6, 2.8), mat(i%2===0?0xe65c00:0x0284c7, 0.3, 0.4));
+    cabin.position.y = -2.2; g.add(cabin);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.2), mat(0xd4d4d8));
+    arm.position.y = -0.6; g.add(arm);
+    scene.add(g);
+    gondolas.push({ mesh:g, t: i/6 });
+  }
+
+  // ---------------- Varanasi Junction Express Train Loop ----------------
+  const trainPts = [
+    new THREE.Vector3(-122, 0.8, -56),
+    new THREE.Vector3(-156, 0.8, -56),
+    new THREE.Vector3(-156, 0.8, 125),
+    new THREE.Vector3(-122, 0.8, 140),
+    new THREE.Vector3(-85, 0.8, 125),
+    new THREE.Vector3(-85, 0.8, -56)
+  ];
+  const trainCurve = new THREE.CatmullRomCurve3(trainPts, true);
+  const trackMesh = new THREE.Mesh(new THREE.TubeGeometry(trainCurve, 90, 0.45, 4, true), mat(0x3f3f46, 0.6, 0.8));
+  scene.add(trackMesh);
+
+  const trainGroup = new THREE.Group();
+  const loco = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.8, 8.5), mat(0x1d4ed8, 0.3, 0.5));
+  loco.position.y = 2; trainGroup.add(loco);
+  const coach1 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.5, 9), mat(0xdc2626));
+  coach1.position.set(0, 1.9, -9.6); trainGroup.add(coach1);
+  const coach2 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.5, 9), mat(0xdc2626));
+  coach2.position.set(0, 1.9, -19.2); trainGroup.add(coach2);
+  scene.add(trainGroup);
+
+  // ---------------- 3D GPS Pin Marker Beacon ----------------
+  const pinGroup = new THREE.Group();
+  const pinBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.9, 44, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.34, side: THREE.DoubleSide })
+  );
+  pinBeam.position.y = 22;
+  pinGroup.add(pinBeam);
+
+  const pinDiamond = new THREE.Mesh(
+    new THREE.OctahedronGeometry(2.1, 0),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, roughness: 0.2, metalness: 0.6 })
+  );
+  pinDiamond.position.y = 14;
+  pinGroup.add(pinDiamond);
+
+  const pinRing = new THREE.Mesh(
+    new THREE.RingGeometry(2.4, 3.6, 28),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+  );
+  pinRing.rotation.x = -Math.PI / 2;
+  pinRing.position.y = 0.4;
+  pinGroup.add(pinRing);
+
+  pinGroup.visible = false;
+  scene.add(pinGroup);
+
+  function setGpsPin(x, z, name) {
+    state.gpsPin = { x, z, name };
+    pinGroup.position.set(x, 0, z);
+    pinGroup.visible = true;
+    document.getElementById('gpsBanner').style.display = 'flex';
+    document.getElementById('goToPinBtn').style.display = 'block';
+    playChime();
+    toast(`📍 पिन सेट: ${name} (नीली लाइन और रोशनी का पीछा करें!)`);
+  }
+  function clearGpsPin(silent=false) {
+    state.gpsPin = null;
+    pinGroup.visible = false;
+    document.getElementById('gpsBanner').style.display = 'none';
+    document.getElementById('goToPinBtn').style.display = 'none';
+    if (!silent) toast('पिन हटा दिया गया।');
+  }
+
+  // ---------------- Player Character + Vehicles ----------------
+  const player = new THREE.Group();
+  player.position.set(48, 0, 56); // Spawn near Godowlia Chowk
+  scene.add(player);
+
+  const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 0.65), mat(0xff8c1a));
+  bodyMesh.position.y = 1.65; bodyMesh.castShadow = true; player.add(bodyMesh);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 12), mat(0xf3c69f));
+  headMesh.position.y = 2.85; player.add(headMesh);
+  const tilak = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.2, 0.1), mat(0xdc2626));
+  tilak.position.set(0, 2.9, 0.43); player.add(tilak);
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.9, 0.4), mat(0x1e3a8a));
+  legL.position.set(-0.28, 0.45, 0); player.add(legL);
+  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.9, 0.4), mat(0x1e3a8a));
+  legR.position.set(0.28, 0.45, 0); player.add(legR);
+
+  // Vehicle visual attachments on player group
+  const carMesh = new THREE.Group();
+  const cBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 5.2), mat(0xe11d48, 0.25, 0.7));
+  cBody.position.y = 0.8; carMesh.add(cBody);
+  const cTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.85, 2.5), mat(0x1e293b, 0.2, 0.6));
+  cTop.position.set(0, 1.65, -0.2); carMesh.add(cTop);
+  carMesh.visible = false; player.add(carMesh);
+
+  const bikeMesh = new THREE.Group();
+  const bBody = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.85, 2.6), mat(0x2563eb, 0.25, 0.6));
+  bBody.position.y = 0.75; bikeMesh.add(bBody);
+  const bWheelF = new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.22,10), mat(0x111827));
+  bWheelF.rotation.z = Math.PI/2; bWheelF.position.set(0,0.45,1.1); bikeMesh.add(bWheelF);
+  const bWheelB = bWheelF.clone(); bWheelB.position.z = -1.1; bikeMesh.add(bWheelB);
+  bikeMesh.visible = false; player.add(bikeMesh);
+
+  const eRickMesh = new THREE.Group();
+  const erBase = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.4, 3.2), mat(0x16a34a));
+  erBase.position.y = 0.9; eRickMesh.add(erBase);
+  const erRoof = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.2, 3.3), mat(0xfacc15));
+  erRoof.position.y = 2.4; eRickMesh.add(erRoof);
+  eRickMesh.visible = false; player.add(eRickMesh);
+
+  function setVehicleVisual(vId) {
+    state.vehicle = vId;
+    carMesh.visible = vId==='car';
+    bikeMesh.visible = vId==='bike';
+    eRickMesh.visible = vId==='erickshaw';
+    bodyMesh.position.y = vId==='walk'?1.65: (vId==='car'?1.4:1.9);
+    headMesh.position.y = bodyMesh.position.y + 1.2;
+    tilak.position.y = headMesh.position.y + 0.05;
+    legL.visible = vId==='walk'; legR.visible = vId==='walk';
+    document.getElementById('vehName').textContent = VEHICLES.find(v=>v.id===vId)?.name || 'पैदल';
+    document.getElementById('speedo').style.display = vId==='walk' ? 'none' : 'flex';
+  }
+
+  // ---------------- Controls (Keyboard + Touch Joystick) ----------------
+  const keys = {};
+  let joyX = 0, joyY = 0, boostHeld = false;
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'KeyE' && state.nearestPlace?.action) triggerPlaceAction(state.nearestPlace);
+    if (e.code === 'KeyH') playHorn();
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  const joyZone = document.getElementById('joystickZone');
+  const joyKnob = document.getElementById('joystickKnob');
+  let joyActive = false, joyOrigin = {x:0, y:0};
+  function updateJoy(cx, cy) {
+    const dx = cx - joyOrigin.x, dy = cy - joyOrigin.y;
+    const dist = Math.min(38, Math.hypot(dx, dy));
+    const ang = Math.atan2(dy, dx);
+    joyX = (Math.cos(ang)*dist)/38;
+    joyY = (Math.sin(ang)*dist)/38;
+    joyKnob.style.transform = `translate(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist}px)`;
+  }
+  joyZone.addEventListener('pointerdown', e => {
+    ensureAudio(); joyActive = true;
+    const r = joyZone.getBoundingClientRect();
+    joyOrigin = { x: r.left + r.width/2, y: r.top + r.height/2 };
+    updateJoy(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointermove', e => { if (joyActive) updateJoy(e.clientX, e.clientY); });
+  window.addEventListener('pointerup', () => {
+    joyActive = false; joyX = 0; joyY = 0; joyKnob.style.transform = 'translate(0,0)';
+  });
+
+  document.getElementById('boostBtn').addEventListener('pointerdown', ()=>{ ensureAudio(); boostHeld = true; });
+  document.getElementById('boostBtn').addEventListener('pointerup', ()=>{ boostHeld = false; });
+  document.getElementById('hornBtn').addEventListener('click', ()=>{ ensureAudio(); playHorn(); toast('📣 पीं-पीं!'); });
+
+  // ---------------- UI Helpers ----------------
+  let toastTimer = null;
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.style.display='none', 2600);
+  }
+  function updateStats() {
+    document.getElementById('coinVal').textContent = `₹${state.coins}`;
+    document.getElementById('darshanVal').textContent = `🙏 ${state.darshanSet.size}`;
+    document.getElementById('energyVal').textContent = `⚡ ${Math.round(state.energy)}%`;
+  }
+  function spawnPetals() {
+    const ems = ['🌼','🌺','🌸','✨'];
+    for (let i=0; i<22; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.textContent = ems[i%ems.length];
+      p.style.left = Math.random()*100 + 'vw';
+      p.style.animationDelay = (Math.random()*0.6)+'s';
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(), 3000);
+    }
+  }
+
+  // Time Modes
+  const TIME_MODES = [
+    { icon:'🌅', sky:0xffc996, fog:0xf2b580, hemi:0.9, sun:1.15, msg:'सुबह-ए-बनारस मोड' },
+    { icon:'☀️', sky:0x87ceeb, fog:0xcdeaff, hemi:1.05, sun:1.3, msg:'चमकती दोपहर मोड' },
+    { icon:'🪔', sky:0x9c3d1e, fog:0x7c2d12, hemi:0.65, sun:0.8, msg:'संध्या गंगा आरती मोड' },
+    { icon:'🌙', sky:0x0b1026, fog:0x0f172a, hemi:0.35, sun:0.25, msg:'रात्रि काशी दर्शन मोड' }
+  ];
+  document.getElementById('timeBtn').addEventListener('click', ()=>{
+    ensureAudio(); state.timeMode = (state.timeMode+1)%4;
+    const tm = TIME_MODES[state.timeMode];
+    scene.background = new THREE.Color(tm.sky);
+    scene.fog.color = new THREE.Color(tm.fog);
+    hemiLight.intensity = tm.hemi; sunLight.intensity = tm.sun;
+    document.getElementById('timeBtn').textContent = tm.icon;
+    toast(tm.msg);
+  });
+  document.getElementById('muteBtn').addEventListener('click', ()=>{
+    muted = !muted; document.getElementById('muteBtn').textContent = muted?'🔇':'🔊';
+  });
+  document.getElementById('camBtn').addEventListener('click', ()=>{
+    state.camMode = (state.camMode+1)%3;
+    toast(state.camMode===0?'सामान्य कैमरा':state.camMode===1?'ऊँचा ड्रोन व्यू':'नज़दीकी व्यू');
+  });
+
+  // ---------------- Darshan / Food / Train / Ropeway Actions ----------------
+  let currentDarshanPlace = null;
+  function openDarshan(p) {
+    currentDarshanPlace = p;
+    const img = document.getElementById('darshanImg');
+    const fb = document.getElementById('darshanFallback');
+    document.getElementById('darshanTitle').textContent = p.name;
+    document.getElementById('darshanSub').textContent = p.sub;
+    document.getElementById('darshanDesc').textContent = p.desc;
+    document.getElementById('fallbackTitle').textContent = p.name;
+    img.style.display = 'block'; fb.style.display = 'none';
+    img.onerror = () => { img.style.display = 'none'; fb.style.display = 'flex'; };
+    img.src = p.photo || '';
+    document.getElementById('darshanModal').classList.add('open');
+    playBell();
+  }
+  document.getElementById('prayBtn').addEventListener('click', ()=>{
+    ensureAudio(); playBell(); spawnPetals();
+    if (currentDarshanPlace) state.darshanSet.add(currentDarshanPlace.id);
+    state.energy = Math.min(100, state.energy + 15);
+    state.coins += 20;
+    updateStats();
+    toast('🙏 हर हर महादेव! दर्शन सफल (+₹20 आशीर्वाद)');
+  });
+  document.getElementById('closeDarshanBtn').addEventListener('click', ()=>document.getElementById('darshanModal').classList.remove('open'));
+
+  function openFoodModal() {
+    const grid = document.getElementById('foodGrid'); grid.innerHTML = '';
+    FOODS.forEach(f => {
+      const btn = document.createElement('button');
+      btn.className = 'food-item';
+      btn.innerHTML = `<b>${f.icon} ${f.name} — ₹${f.price}</b><small>${f.desc} (+${f.energy}% ऊर्जा)</small>`;
+      btn.onclick = () => {
+        ensureAudio();
+        if (state.coins < f.price) { toast('पैसे कम हैं! मंदिर दर्शन से कमाएं।'); return; }
+        state.coins -= f.price; state.energy = Math.min(100, state.energy + f.energy);
+        state.foodsEaten++; playChime(); updateStats();
+        toast(`वाह! ${f.name} खाकर मज़ा आ गया!`);
+      };
+      grid.appendChild(btn);
+    });
+    document.getElementById('foodModal').classList.add('open');
+  }
+  document.getElementById('closeFoodBtn').addEventListener('click', ()=>document.getElementById('foodModal').classList.remove('open'));
+
+  function startTrainRide() {
+    state.riding = 'train'; setVehicleVisual('walk');
+    playWhistle();
+    document.getElementById('rideBar').style.display = 'flex';
+    document.getElementById('rideText').textContent = '🚆 वाराणसी एक्सप्रेस सवारी चालू';
+    toast('🚆 छुक-छुक! वाराणसी जंक्शन एक्सप्रेस चल पड़ी!');
+  }
+  function startRopewayRide() {
+    if (!state.hasRopewayPass) {
+      if (state.coins < 50) { toast('रोपवे टिकट ₹50 का है!'); return; }
+      state.coins -= 50; state.hasRopewayPass = true; updateStats();
+    }
+    state.riding = 'ropeway'; state.ropewayT = 0; setVehicleVisual('walk');
+    playChime();
+    document.getElementById('rideBar').style.display = 'flex';
+    document.getElementById('rideText').textContent = '🚡 काशी रोपवे: कैंट ↔ गोदौलिया';
+    toast('🚡 ऊपर से पूरे वाराणसी का नज़ारा देखें!');
+  }
+  document.getElementById('exitRideBtn').addEventListener('click', ()=>{
+    if (state.riding === 'ropeway') {
+      const dest = ROPEWAY_STATIONS[state.ropewayT > 0.5 ? 4 : 0];
+      player.position.set(dest.x, 0, dest.z + 7);
+    } else if (state.riding === 'train') {
+      player.position.set(-122, 0, -52);
+    }
+    state.riding = null;
+    document.getElementById('rideBar').style.display = 'none';
+    toast('आप स्टेशन पर सुरक्षित उतर गए।');
+  });
+
+  function triggerPlaceAction(p) {
+    ensureAudio();
+    if (p.action === 'darshan') openDarshan(p);
+    else if (p.action === 'food') openFoodModal();
+    else if (p.action === 'train') startTrainRide();
+    else if (p.action === 'ropeway') startRopewayRide();
+  }
+  document.getElementById('actionPrompt').addEventListener('click', ()=>{
+    if (state.nearestPlace) triggerPlaceAction(state.nearestPlace);
+  });
+
+  // ---------------- Mini Side Phone Logic ----------------
+  const phoneDrawer = document.getElementById('phoneDrawer');
+  const phoneBody = document.getElementById('phoneBody');
+  function renderPhoneTab(tab) {
+    phoneBody.innerHTML = '';
+    if (tab === 'vehicles') {
+      VEHICLES.forEach(v => {
+        const div = document.createElement('div');
+        div.className = 'v-card';
+        div.innerHTML = `<div class="v-info"><h4>${v.icon} ${v.name}</h4><span>${v.desc}</span></div><button class="v-btn">${state.vehicle===v.id?'सक्रिय':'मंगाएं'}</button>`;
+        div.onclick = () => {
+          ensureAudio(); state.riding = null; document.getElementById('rideBar').style.display = 'none';
+          setVehicleVisual(v.id); playHorn(); toast(`${v.icon} ${v.name} तैयार है!`); renderPhoneTab('vehicles');
+        };
+        phoneBody.appendChild(div);
+      });
+    } else if (tab === 'places') {
+      PLACES.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 't-card';
+        div.innerHTML = `<div class="v-info"><h4>${p.name}</h4><span>${p.sub}</span></div><div style="display:flex;gap:4px;"><button class="v-btn" data-act="pin" style="background:#0284c7;">📍 पिन</button><button class="v-btn" data-act="go">जाएं</button></div>`;
+        div.querySelector('[data-act="pin"]').onclick = (ev) => {
+          ev.stopPropagation(); ensureAudio();
+          setGpsPin(p.x, p.z, p.name);
+          phoneDrawer.classList.remove('open');
+        };
+        div.querySelector('[data-act="go"]').onclick = (ev) => {
+          ev.stopPropagation(); ensureAudio();
+          state.riding = null; document.getElementById('rideBar').style.display = 'none';
+          player.position.set(p.x, 0, p.z + 4); playChime();
+          phoneDrawer.classList.remove('open'); toast(`📍 ${p.name} पहुँच गए!`);
+        };
+        div.onclick = () => {
+          ensureAudio(); setGpsPin(p.x, p.z, p.name);
+          phoneDrawer.classList.remove('open');
+        };
+        phoneBody.appendChild(div);
+      });
+    } else if (tab === 'tickets') {
+      const rw = document.createElement('div');
+      rw.className = 'v-card';
+      rw.innerHTML = `<div class="v-info"><h4>🚡 काशी रोपवे पास</h4><span>${state.hasRopewayPass?'पास सक्रिय (अनलिमिटेड सवारी)':'₹50 — कैंट से गोदौलिया'}</span></div><button class="v-btn">${state.hasRopewayPass?'बैठें':'खरीदें'}</button>`;
+      rw.onclick = () => { ensureAudio(); startRopewayRide(); phoneDrawer.classList.remove('open'); };
+      phoneBody.appendChild(rw);
+
+      const tr = document.createElement('div');
+      tr.className = 'v-card';
+      tr.innerHTML = `<div class="v-info"><h4>🚆 वाराणसी जंक्शन एक्सप्रेस</h4><span>मुफ़्त ट्रेन सवारी!</span></div><button class="v-btn">बैठें</button>`;
+      tr.onclick = () => { ensureAudio(); startTrainRide(); phoneDrawer.classList.remove('open'); };
+      phoneBody.appendChild(tr);
+    } else if (tab === 'stats') {
+      phoneBody.innerHTML = `
+        <div class="v-card"><div class="v-info"><h4>🙏 दर्शन किए गए मंदिर</h4><span>${state.darshanSet.size} / 8 प्रमुख स्थल</span></div></div>
+        <div class="v-card"><div class="v-info"><h4>🥟 कचौड़ी/भोजन</h4><span>${state.foodsEaten} बार स्वाद लिया</span></div></div>
+        <div class="v-card"><div class="v-info"><h4>💰 वॉलेट बैलेंस</h4><span>₹${state.coins}</span></div></div>
+        <div class="v-card"><div class="v-info"><h4>⚡ ऊर्जा (Energy)</h4><span>${Math.round(state.energy)}%</span></div></div>
+      `;
+    }
+  }
+  document.getElementById('phoneToggleBtn').addEventListener('click', ()=>{
+    ensureAudio(); phoneDrawer.classList.toggle('open'); renderPhoneTab('vehicles');
+  });
+  document.getElementById('closePhoneBtn').addEventListener('click', ()=>phoneDrawer.classList.remove('open'));
+  document.querySelectorAll('.p-tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.p-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); renderPhoneTab(btn.dataset.tab);
+    });
+  });
+
+  // ---------------- Mini-Map & Full Map ----------------
+  const miniCtx = document.getElementById('minimapCanvas').getContext('2d');
+  const fullCanvas = document.getElementById('fullMapCanvas');
+  const fullCtx = fullCanvas.getContext('2d');
+  function mapCoord(x, z, w, h) {
+    return [((x + 170) / 360) * w, ((z + 170) / 360) * h];
+  }
+  function worldFromMap(cx, cy, w, h) {
+    return [(cx / w) * 360 - 170, (cy / h) * 360 - 170];
+  }
+  function drawMap(ctx, w, h, showLabels=false) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#1c120b'; ctx.fillRect(0,0,w,h);
+    // Ganga River
+    ctx.fillStyle = '#1b7a9c';
+    const [gx] = mapCoord(112, 0, w, h);
+    ctx.fillRect(gx, 0, w-gx, h);
+    // Ropeway line
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.beginPath();
+    ROPEWAY_STATIONS.forEach((s,i)=>{
+      const [sx,sz] = mapCoord(s.x,s.z,w,h);
+      if(i===0) ctx.moveTo(sx,sz); else ctx.lineTo(sx,sz);
+    });
+    ctx.stroke();
+    // GPS Route Line to Pin
+    const [ux, uz] = mapCoord(player.position.x, player.position.z, w, h);
+    if (state.gpsPin) {
+      const [tx, tz] = mapCoord(state.gpsPin.x, state.gpsPin.z, w, h);
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = showLabels ? 3 : 2.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(ux, uz); ctx.lineTo(tx, tz); ctx.stroke();
+      ctx.restore();
+    }
+    // Places
+    PLACES.forEach(p=>{
+      const [px,pz] = mapCoord(p.x,p.z,w,h);
+      ctx.fillStyle = p.cat==='temple'?'#ff9900': p.cat==='ghat'?'#38bdf8': p.cat==='ropeway'?'#c084fc': p.cat==='school'?'#22c55e':'#fde047';
+      ctx.beginPath(); ctx.arc(px, pz, showLabels?4.5:2.5, 0, Math.PI*2); ctx.fill();
+      if (showLabels && !['kv_g1','kv_g2','kv_g3','kv_g4','rw_vidya','rw_girja'].includes(p.id)) {
+        ctx.fillStyle = '#fff5e1'; ctx.font = 'bold 9px sans-serif'; ctx.fillText(p.name.slice(0,11), px+6, pz+3);
+      }
+    });
+    // Pin marker on map
+    if (state.gpsPin) {
+      const [tx, tz] = mapCoord(state.gpsPin.x, state.gpsPin.z, w, h);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(tx, tz, showLabels?7:5, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    // Player dot
+    ctx.fillStyle = '#ff2a55'; ctx.beginPath(); ctx.arc(ux, uz, showLabels?6:4.2, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+    if (!showLabels) {
+      // Radar compass ring ticks
+      ctx.strokeStyle = 'rgba(255,209,102,0.3)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(w/2, h/2, w/2 - 14, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('N', w/2, 13);
+      ctx.textAlign = 'left';
+    }
+  }
+  function refreshMapModeBtns() {
+    const pBtn = document.getElementById('modePinBtn');
+    const tBtn = document.getElementById('modeTpBtn');
+    if (state.mapClickMode === 'pin') {
+      pBtn.className = 'primary-btn'; tBtn.className = 'secondary-btn';
+    } else {
+      tBtn.className = 'primary-btn'; pBtn.className = 'secondary-btn';
+    }
+  }
+  document.getElementById('modePinBtn').addEventListener('click', ()=>{ state.mapClickMode = 'pin'; refreshMapModeBtns(); });
+  document.getElementById('modeTpBtn').addEventListener('click', ()=>{ state.mapClickMode = 'teleport'; refreshMapModeBtns(); });
+  document.getElementById('clearPinBtn').addEventListener('click', ()=>clearGpsPin(false));
+  document.getElementById('removePinModalBtn').addEventListener('click', ()=>{
+    clearGpsPin(false); drawMap(fullCtx, fullCanvas.width, fullCanvas.height, true);
+  });
+  document.getElementById('goToPinBtn').addEventListener('click', ()=>{
+    if (!state.gpsPin) return;
+    ensureAudio(); state.riding = null; document.getElementById('rideBar').style.display = 'none';
+    player.position.set(state.gpsPin.x, 0, state.gpsPin.z + 4);
+    document.getElementById('fullMapModal').classList.remove('open');
+    playChime(); toast(`⚡ ${state.gpsPin.name} पहुँच गए!`);
+  });
+  document.getElementById('minimapWrap').addEventListener('click', ()=>{
+    refreshMapModeBtns();
+    drawMap(fullCtx, fullCanvas.width, fullCanvas.height, true);
+    document.getElementById('fullMapModal').classList.add('open');
+  });
+  document.getElementById('closeMapBtn').addEventListener('click', ()=>document.getElementById('fullMapModal').classList.remove('open'));
+  fullCanvas.addEventListener('click', e => {
+    const r = fullCanvas.getBoundingClientRect();
+    const cx = (e.clientX - r.left) * (fullCanvas.width / r.width);
+    const cy = (e.clientY - r.top) * (fullCanvas.height / r.height);
+    let best = null, bestD = 22;
+    PLACES.forEach(p=>{
+      const [px,pz] = mapCoord(p.x,p.z,fullCanvas.width,fullCanvas.height);
+      const d = Math.hypot(cx-px, cy-pz);
+      if (d < bestD) { bestD = d; best = p; }
+    });
+    const [wx, wz] = best ? [best.x, best.z] : worldFromMap(cx, cy, fullCanvas.width, fullCanvas.height);
+    const clampedX = Math.max(-162, Math.min(106, wx));
+    const clampedZ = Math.max(-155, Math.min(170, wz));
+    const label = best ? best.name : 'चुना गया पिन पॉइंट';
+    if (state.mapClickMode === 'teleport') {
+      state.riding = null; document.getElementById('rideBar').style.display = 'none';
+      player.position.set(clampedX, 0, clampedZ + 4);
+      document.getElementById('fullMapModal').classList.remove('open');
+      playChime(); toast(`⚡ ${label} पहुँच गए!`);
+    } else {
+      setGpsPin(clampedX, clampedZ, label);
+      drawMap(fullCtx, fullCanvas.width, fullCanvas.height, true);
+    }
+  });
+
+  // ---------------- Start Button ----------------
+  document.getElementById('startBtn').addEventListener('click', ()=>{
+    ensureAudio(); state.started = true;
+    document.getElementById('startScreen').style.display = 'none';
+    playBell(); toast('🙏 काशी में आपका स्वागत है! दाएँ फ़ोन से गाड़ी मंगाएं।');
+  });
+
+  // ---------------- Main Loop ----------------
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+
+    // Animate Diyas & Rings
+    diyas.forEach((d,i)=>{ d.position.y = 0.4 + Math.sin(t*2 + i)*0.12; });
+    rings.forEach(r=>{ const s = 1 + Math.sin(t*3)*0.1; r.scale.set(s,s,1); });
+
+    // Animate Ropeway Gondolas
+    gondolas.forEach(g => {
+      g.t = (g.t + dt * 0.032) % 1;
+      const pos = ropeCurve.getPointAt(g.t);
+      g.mesh.position.copy(pos);
+    });
+
+    // Animate Train Loop
+    state.trainT = (state.trainT + dt * 0.045) % 1;
+    const tPos = trainCurve.getPointAt(state.trainT);
+    const tLook = trainCurve.getPointAt((state.trainT + 0.015) % 1);
+    trainGroup.position.copy(tPos);
+    trainGroup.lookAt(tLook);
+
+    if (state.started) {
+      if (state.riding === 'ropeway') {
+        state.ropewayT = (state.ropewayT + dt * 0.045) % 1;
+        const pos = ropeCurve.getPointAt(state.ropewayT);
+        player.position.set(pos.x, pos.y - 2.6, pos.z);
+        camera.position.lerp(new THREE.Vector3(pos.x - 16, pos.y + 8, pos.z + 18), 0.08);
+        camera.lookAt(pos.x, 4, pos.z);
+      } else if (state.riding === 'train') {
+        player.position.set(tPos.x, tPos.y + 2.5, tPos.z);
+        camera.position.lerp(new THREE.Vector3(tPos.x + 18, tPos.y + 12, tPos.z + 18), 0.08);
+        camera.lookAt(tPos);
+      } else {
+        // Free movement (Walk / Vehicle)
+        let ix = joyX, iz = joyY;
+        if (keys['KeyW'] || keys['ArrowUp']) iz -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+        const mag = Math.hypot(ix, iz);
+        const vObj = VEHICLES.find(v=>v.id===state.vehicle) || VEHICLES[0];
+        const boost = (boostHeld || keys['ShiftLeft']) ? 1.55 : 1;
+        if (mag > 0.05) {
+          ix /= Math.max(1, mag); iz /= Math.max(1, mag);
+          const spd = vObj.speed * boost;
+          player.position.x = Math.max(-162, Math.min(106, player.position.x + ix * spd * dt));
+          player.position.z = Math.max(-155, Math.min(170, player.position.z + iz * spd * dt));
+          state.yaw = Math.atan2(ix, iz);
+          player.rotation.y = state.yaw;
+          state.speed = Math.round(spd * 1.4);
+          legL.rotation.x = Math.sin(t*12)*0.6;
+          legR.rotation.x = -Math.sin(t*12)*0.6;
+        } else {
+          state.speed = 0; legL.rotation.x = 0; legR.rotation.x = 0;
+        }
+        // Smooth Cantt Flyover elevation check
+        let targetY = 0;
+        if (player.position.x > -135 && player.position.x < -30 && Math.abs(player.position.z + 36) < 4.5) {
+          if (player.position.x >= -120 && player.position.x <= -44) targetY = 7.9;
+          else if (player.position.x < -120) targetY = (player.position.x + 135) * 0.52;
+          else targetY = (-30 - player.position.x) * 0.52;
+        }
+        player.position.y += (targetY - player.position.y) * 0.25;
+
+        document.getElementById('speedVal').textContent = `${state.speed} km/h`;
+
+        const camDist = state.camMode===1?32: state.camMode===2?10:18;
+        const camH = state.camMode===1?24: state.camMode===2?5.5:11;
+        const desiredCam = new THREE.Vector3(player.position.x, player.position.y + camH, player.position.z + camDist);
+        camera.position.lerp(desiredCam, 0.1);
+        camera.lookAt(player.position.x, player.position.y + 2.2, player.position.z);
+      }
+
+      // Nearest location update
+      let nearest = null, bestD = 999;
+      PLACES.forEach(p=>{
+        const d = Math.hypot(player.position.x - p.x, player.position.z - p.z);
+        if (d < bestD) { bestD = d; nearest = p; }
+      });
+      if (nearest) {
+        document.getElementById('locName').textContent = nearest.name;
+        document.getElementById('locSub').textContent = nearest.sub;
+        const promptBtn = document.getElementById('actionPrompt');
+        if (!state.riding && nearest.action && bestD <= nearest.radius) {
+          state.nearestPlace = nearest;
+          promptBtn.style.display = 'flex';
+          promptBtn.textContent = nearest.action==='darshan'?`🙏 ${nearest.name} दर्शन करें (E)`:
+                                  nearest.action==='food'?'🥟 कचौड़ी गली में खाएं (E)':
+                                  nearest.action==='train'?'🚆 ट्रेन में बैठें (E)':'🚡 रोपवे में बैठें (E)';
+        } else {
+          state.nearestPlace = null; promptBtn.style.display = 'none';
+        }
+      }
+      if (state.gpsPin) {
+        pinDiamond.rotation.y += dt * 2.2;
+        pinDiamond.position.y = 14 + Math.sin(t * 3) * 1.4;
+        const dx = state.gpsPin.x - player.position.x;
+        const dz = state.gpsPin.z - player.position.z;
+        const dist = Math.round(Math.hypot(dx, dz));
+        const angDeg = Math.atan2(dx, -dz) * (180 / Math.PI) - 90;
+        document.getElementById('gpsArrow').style.transform = `rotate(${angDeg}deg)`;
+        document.getElementById('gpsText').textContent = `${state.gpsPin.name} • ${dist}m`;
+        if (dist <= 9 && !state.riding) {
+          const arrived = state.gpsPin.name;
+          clearGpsPin(true);
+          playBell();
+          toast(`🎉 आप ${arrived} पहुँच गए!`);
+        }
+      }
+      drawMap(miniCtx, 130, 130, false);
+    } else {
+      // Gentle scenic orbit on start screen
+      camera.position.set(Math.sin(t*0.18)*55 + 75, 36, Math.cos(t*0.18)*55 + 22);
+      camera.lookAt(78, 8, 22);
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
