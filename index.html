@@ -256,7 +256,7 @@
 
 <div id="startScreen">
   <div class="om-badge">ॐ</div>
-  <h1>काशी यात्रा 3D PRO</h1>
+  <h1>काशी यात्रा 3D PRO <span style='font-size:0.42em;vertical-align:middle;background:#16a34a;color:#fff;padding:3px 9px;border-radius:99px;'>v2 Fixed</span></h1>
   <p class="sub">पूरे असली वाराणसी का विशाल 3D नक्शा! स्क्रीन को ड्रैग करके <b>360° कहीं भी देखें</b>, <b>रोपवे केबिन के अंदर बैठकर</b> बाहर का नज़ारा देखें, <b>गोदौलिया चौराहा (नंदी स्तंभ)</b>, <b>कबीर चौरा अस्पताल</b>, <b>अस्सी घाट</b>, <b>वाराणसी जंक्शन (ट्विन शिखर स्टेशन)</b>, काशी/वाराणसी सिटी/पं. दीनदयाल उपाध्याय जंक्शन, <b>5 रियल स्कूल-कॉलेज कैंपस</b>, संकरी बनारसी गलियाँ और <b>रियल ऑटो-रिक्शा</b>!</p>
   <div class="feature-chips">
     <span class="f-chip">🔄 360° फ़्री 3D लुक-अराउंड</span>
@@ -267,7 +267,7 @@
     <span class="f-chip">🏫 5 असली स्कूल व कॉलेज</span>
     <span class="f-chip">🛺 रियल कर्व्ड ऑटो व लग्ज़री कार</span>
   </div>
-  <button id="startBtn">हर हर महादेव — काशी एक्सप्लोर करें</button>
+  <button id="startBtn" onclick="document.getElementById('startScreen').style.display='none';window.__kashiStart&&window.__kashiStart();">हर हर महादेव — काशी एक्सप्लोर करें</button>
 </div>
 
 <div id="dragHint">✋ स्क्रीन घुमाकर (Drag/Swipe) 360° देखें • स्क्रॉल/ज़ूम</div>
@@ -1156,6 +1156,13 @@
     else { setGpsPin(cx2,cz2,lbl); drawMap(fullCtx,440,320,true); }
   });
 
+  window.__kashiStart = ()=>{
+    try { ensureAudio(); } catch(e){}
+    state.started=true;
+    document.getElementById('startScreen').style.display='none';
+    try { playBell(); } catch(e){}
+    toast('🙏 गोदौलिया चौराहा पर स्वागत है! ड्रैग करके 360° देखें।');
+  };
   document.getElementById('startBtn').addEventListener('click', ()=>{
     try { ensureAudio(); } catch(e){}
     state.started=true;
