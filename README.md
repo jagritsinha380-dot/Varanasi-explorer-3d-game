@@ -16,3 +16,12 @@
 - **Ganga Ji + Golden Reti (गंगा रेत):** Upgraded shimmering river surface, shoreline foam edges, and a wide rippled golden-sand riverbank (Reti) with rolling dunes across the Ganga.
 - **Realistic 3D Character:** Enhanced face with eyes, eyebrows, ears, nose, red tilak, hair, collared kurta, draped red Banarasi angavastram, hands, trousers, and shoes.
 - **Flyable 3D Helicopter (हेलीकॉप्टर):** Select from **काशी फोन → 🚗 गाड़ी → हेलीकॉप्टर**, fly anywhere above Kashi & Ganga Reti with spinning main/tail rotors and on-screen **⬆️ ऊपर / ⬇️ नीचे** buttons (or `Q`/`Z`/`Space` on keyboard).
+
+
+## v5 Gold Updates
+- **Full Golden Kashi Vishwanath Mandir (स्वर्ण मंदिर):** Gleaming full-gold temple walls, inner sanctum & twin Nagara Shikhars.
+- **Maa Annapurna Mandir (`माँ अन्नपूर्णा मंदिर`):** Brand-new open walk-in temple beside Vishwanath Corridor with golden Devi murti & kalash.
+- **Distinct Real Idols Inside Every Walk-In Temple:** Black Jyotirlinga Pindi (Vishwanath), Golden Annapurna Devi, Crimson Maa Durga (Durga Kund), White-Marble Ram–Sita–Lakshman Darbar (Tulsi Manas), Sindoori Hanuman Ji with Gada (Sankat Mochan), Obsidian Kaal Bhairav.
+- **Seated Jal / Rudrabhishek:** Click **`💧 बैठकर जल / रुद्राभिषेक`** inside any temple to sit down and perform sacred abhishek with flowing water stream, petals & bell chime.
+- **New Real Zones:** **नया दालमंडी 17.4m हेरिटेज रोड**, **बेनियाबाग पार्क व पार्किंग**, और **भेलूपुर ज़ोन**.
+- **Embedded Generated Realistic Photos (`assets/`):** All 6 AI-generated Varanasi reference photos bundled inside `assets/` AND displayed live in the in-game Darshan modals!
