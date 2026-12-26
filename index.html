@@ -174,6 +174,64 @@
     width: 46px; height: 46px; border-radius: 50%;
     background: radial-gradient(circle at 30% 30%, #ffe699, #c2410c); border: 2px solid #fff3cd; pointer-events: none;
   }
+  /* Realistic Vehicle Driving Cockpit (Steering Wheel + Gas/Brake Pedals) */
+  #drivingControls {
+    position: fixed; inset: auto 16px 14px 16px; z-index: 58;
+    display: none; align-items: flex-end; justify-content: space-between; pointer-events: none;
+  }
+  #steerWheelWrap {
+    width: 112px; height: 112px; border-radius: 50%; pointer-events: auto; touch-action: none;
+    background: radial-gradient(circle, rgba(30,41,59,0.9) 35%, rgba(15,23,42,0.95) 100%);
+    border: 8px solid #1e293b; box-shadow: 0 0 0 2px #ffd166, 0 8px 24px rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center; position: relative; cursor: grab;
+  }
+  #steerWheelInner {
+    width: 100%; height: 100%; border-radius: 50%; position: relative;
+    display: flex; align-items: center; justify-content: center; transition: transform 0.06s linear;
+  }
+  .steer-spoke { position: absolute; background: #475569; border-radius: 3px; }
+  .steer-h { width: 88%; height: 10px; }
+  .steer-v { width: 10px; height: 48%; bottom: 6%; }
+  .steer-hub { width: 28px; height: 28px; border-radius: 50%; background: #d9480f; border: 2px solid #ffd166; z-index: 2; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  #pedalsWrap { display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
+  .pedal-btn {
+    width: 58px; border-radius: 12px; border: 2px solid #cbd5e1; color: #fff;
+    font-weight: 800; font-size: 11px; cursor: pointer; touch-action: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+  }
+  #brakePedal { height: 68px; background: linear-gradient(180deg, #dc2626, #7f1d1d); }
+  #gasPedal { height: 92px; background: linear-gradient(180deg, #16a34a, #14532d); }
+  .pedal-btn:active { transform: scale(0.95); filter: brightness(1.18); }
+
+  /* Helicopter Altitude Controls */
+  #heliControls {
+    position: fixed; right: 16px; bottom: 120px; z-index: 62;
+    display: none; flex-direction: column; gap: 10px; pointer-events: auto;
+  }
+  .heli-btn {
+    width: 68px; height: 54px; border-radius: 14px; border: 2px solid #ffd166;
+    background: linear-gradient(180deg, #0284c7, #0c4a6e); color: #fff;
+    font-weight: 800; font-size: 11px; cursor: pointer; touch-action: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+  }
+  .heli-btn.down { background: linear-gradient(180deg, #d97706, #78350f); }
+  .heli-btn:active { transform: scale(0.94); filter: brightness(1.15); }
+
+  /* Interactive Inside-Temple Puja Bar (Jalabhishek / Flowers / Sparsh Darshan) */
+  #pujaBar {
+    position: fixed; bottom: 118px; left: 50%; transform: translateX(-50%); z-index: 70;
+    display: none; gap: 6px; flex-wrap: nowrap; align-items: center;
+    background: rgba(24,10,4,0.92); border: 2px solid #ffd166; border-radius: 999px;
+    padding: 6px 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.65); max-width: calc(100vw - 20px); overflow-x: auto;
+  }
+  .puja-btn {
+    background: linear-gradient(135deg, #ea580c, #9a3412); color: #fff; border: 1px solid #ffd166;
+    border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .puja-btn:active { transform: scale(0.94); }
+
   #mobileRightBtns { position: fixed; bottom: 22px; right: 16px; z-index: 55; display: flex; gap: 8px; }
   .ctrl-circle {
     width: 50px; height: 50px; border-radius: 50%;
@@ -256,7 +314,7 @@
 
 <div id="startScreen">
   <div class="om-badge">ॐ</div>
-  <h1>काशी यात्रा 3D PRO <span style='font-size:0.42em;vertical-align:middle;background:#16a34a;color:#fff;padding:3px 9px;border-radius:99px;'>v2 Fixed</span></h1>
+  <h1>काशी यात्रा 3D PRO <span style='font-size:0.42em;vertical-align:middle;background:#16a34a;color:#fff;padding:3px 9px;border-radius:99px;'>v4 Heli</span></h1>
   <p class="sub">पूरे असली वाराणसी का विशाल 3D नक्शा! स्क्रीन को ड्रैग करके <b>360° कहीं भी देखें</b>, <b>रोपवे केबिन के अंदर बैठकर</b> बाहर का नज़ारा देखें, <b>गोदौलिया चौराहा (नंदी स्तंभ)</b>, <b>कबीर चौरा अस्पताल</b>, <b>अस्सी घाट</b>, <b>वाराणसी जंक्शन (ट्विन शिखर स्टेशन)</b>, काशी/वाराणसी सिटी/पं. दीनदयाल उपाध्याय जंक्शन, <b>5 रियल स्कूल-कॉलेज कैंपस</b>, संकरी बनारसी गलियाँ और <b>रियल ऑटो-रिक्शा</b>!</p>
   <div class="feature-chips">
     <span class="f-chip">🔄 360° फ़्री 3D लुक-अराउंड</span>
@@ -305,6 +363,35 @@
   <span id="rideText">🚡 रोपवे सवारी चालू</span>
   <button id="exitRideBtn">उतरें</button>
 </div>
+<!-- Inside-Temple Interactive Puja Bar -->
+<div id="pujaBar">
+  <button class="puja-btn" id="jalBtn">💧 जल / रुद्राभिषेक</button>
+  <button class="puja-btn" id="flowerBtn">🌸 माला-फूल</button>
+  <button class="puja-btn" id="sparshBtn">🙏 स्पर्श दर्शन</button>
+  <button class="puja-btn" id="bellBtn">🔔 घंटी</button>
+</div>
+
+<!-- Real Driving Cockpit Controls (Shown automatically when in Auto/Bike/Car) -->
+<div id="drivingControls">
+  <div id="steerWheelWrap" title="स्टीयरिंग घुमाएं">
+    <div id="steerWheelInner">
+      <div class="steer-spoke steer-h"></div>
+      <div class="steer-spoke steer-v"></div>
+      <div class="steer-hub">ॐ</div>
+    </div>
+  </div>
+  <div id="pedalsWrap">
+    <button class="pedal-btn" id="brakePedal">🛑<span>ब्रेक</span></button>
+    <button class="pedal-btn" id="gasPedal">⚡<span>एक्सीलरेटर<br>(रेस)</span></button>
+  </div>
+</div>
+
+<!-- Helicopter Altitude Controls (Shown only when flying Helicopter) -->
+<div id="heliControls">
+  <button class="heli-btn" id="heliUpBtn">⬆️<span>ऊपर</span></button>
+  <button class="heli-btn down" id="heliDownBtn">⬇️<span>नीचे</span></button>
+</div>
+
 <button id="actionPrompt">🙏 दर्शन करें (E)</button>
 <div id="speedo"><span id="vehName">पैदल</span><span id="speedVal">0 km/h</span></div>
 
@@ -423,7 +510,7 @@
     { id:'assi', name:'अस्सी घाट', cat:'ghat', x:126, z:188, sub:'सुबह-ए-बनारस व संध्या गंगा आरती', photo:REAL_PHOTOS.assi, desc:'वाराणसी के दक्षिणी छोर का प्रसिद्ध घाट, जहाँ सुबह योग-संगीत और शाम को भव्य आरती होती है।', action:'darshan', radius:14 },
     { id:'dashashwamedh', name:'दशाश्वमेध घाट', cat:'ghat', x:126, z:58, sub:'विश्व प्रसिद्ध गंगा आरती', photo:REAL_PHOTOS.dashashwamedh, desc:'हर शाम दीपों, शंखनाद व वैदिक मंत्रों की गूँज से भरा प्रमुख घाट।', action:'darshan', radius:14 },
     { id:'manikarnika', name:'मणिकर्णिका घाट', cat:'ghat', x:126, z:-12, sub:'महाश्मशान व मुक्ति घाट', photo:REAL_PHOTOS.manikarnika, desc:'काशी का अत्यंत पवित्र प्राचीन घाट जहाँ अनंत काल से मोक्ष की परंपरा चलती है।', action:'darshan', radius:13 },
-    { id:'namo', name:'नमो घाट', cat:'ghat', x:126, z:-165, sub:'विशाल नमस्ते स्कल्प्चर व मालवीय ब्रिज', photo:REAL_PHOTOS.namo, desc:'तीन विशाल नमस्ते मुद्राओं वाली मूर्तियों से सुसज्जित आधुनिक घाट।', action:'darshan', radius:16 },
+    { id:'namo', name:'नमो घाट', cat:'ghat', x:126, z:-165, sub:'4 विशाल नमस्ते स्कल्प्चर • गंगा रेत व जेटी', photo:REAL_PHOTOS.namo, desc:'दो 25-फीट, एक 15-फीट व पीछे नया 75-फीट विशाल नमस्ते स्कल्प्चर, एम्फीथियेटर, फ्लोटिंग जेटी और सामने गंगा की सुनहरी रेत।', action:'darshan', radius:20 },
 
     // Temples
     { id:'kaal_bhairav', name:'श्री काल भैरव मंदिर', cat:'temple', x:56, z:-46, sub:'काशी के कोतवाल • मैदागिन', photo:REAL_PHOTOS.kaalbhairav, desc:'काशी में हर शुभ कार्य से पहले बाबा काल भैरव के दर्शन की परंपरा है।', action:'darshan', radius:12 },
@@ -436,6 +523,8 @@
     { id:'kachori', name:'कचौड़ी गली', cat:'market', x:68, z:48, sub:'कचौड़ी-सब्ज़ी, लस्सी व मलइयो', action:'food', radius:10 },
     { id:'chowk', name:'चौक व घुघराली गली', cat:'market', x:40, z:4, sub:'संकरी बनारसी गलियाँ व साड़ी बाजार', radius:12 },
     { id:'maidagin', name:'मैदागिन चौराहा', cat:'market', x:28, z:-34, sub:'टाउन हॉल व विश्वनाथ जाने का मार्ग', radius:12 },
+    { id:'my_house', name:'मेरा घर (बनारसी हवेली)', cat:'home', x:-56, z:-2, sub:'अंदर जाएं • सोफा, बेड, टीवी व पार्किंग', radius:13 },
+    { id:'gyanvapi', name:'ज्ञानवापी मस्जिद', cat:'mosque', x:62, z:-10, sub:'काशी विश्वनाथ धाम के बगल में स्थित', radius:14 },
     { id:'kabir_chaura', name:'कबीर चौरा अस्पताल', cat:'hospital', x:-12, z:-30, sub:'प्रमुख सरकारी जिला अस्पताल (24×7)', radius:14 },
     { id:'lahurabir', name:'लहुराबीर चौराहा', cat:'market', x:-56, z:-28, sub:'आज़ाद पार्क व व्यस्त जंक्शन', radius:12 },
     { id:'hathua', name:'हथुआ मार्केट', cat:'market', x:-38, z:16, sub:'प्रसिद्ध शॉपिंग मार्केट', radius:11 },
@@ -486,7 +575,8 @@
     { id:'walk', name:'पैदल चलें', icon:'🚶', speed:18, desc:'गलियों व कॉरिडोर में आराम से टहलें' },
     { id:'auto', name:'रियल ऑटो-रिक्शा (CNG)', icon:'🛺', speed:38, desc:'कर्व्ड हरा-पीला बजाज स्टाइल ऑटो!' },
     { id:'bike', name:'सुपरबाइक (Sports Bike)', icon:'🏍️', speed:64, desc:'स्पोर्टी फेयरिंग, एग्जॉस्ट व हाई स्पीड!' },
-    { id:'car', name:'लग्ज़री स्पोर्ट्स कार', icon:'🚗', speed:78, desc:'स्लोप हुड, अलॉय रिम्स व LED लाइटबार!' }
+    { id:'car', name:'लग्ज़री स्पोर्ट्स कार', icon:'🚗', speed:78, desc:'स्लोप हुड, अलॉय रिम्स व LED लाइटबार!' },
+    { id:'heli', name:'हेलीकॉप्टर (उड़ान भरें)', icon:'🚁', speed:86, desc:'पूरे काशी, गंगा रेत और नमो घाट के ऊपर उड़ें!' }
   ];
 
   // ---------------- Audio ----------------
@@ -514,7 +604,7 @@
     hasRopewayPass: false, vehicle: 'walk', riding: null, ropewayT: 0, trainT: 0,
     timeMode: 0, speed: 0, charYaw: Math.PI/2, nearestPlace: null,
     gpsPin: null, mapClickMode: 'pin',
-    freeLook: true, camYaw: 0.45, camPitch: 0.34, camDist: 17.5
+    freeLook: true, camYaw: 0.45, camPitch: 0.34, camDist: 17.5, heliY: 0
   };
 
   // ---------------- Renderer ----------------
@@ -593,15 +683,38 @@
   }
   function makeWaterTex() {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    const ctx = c.getContext('2d'); ctx.fillStyle = '#187594'; ctx.fillRect(0,0,256,256);
-    for (let i=0;i<180;i++){ ctx.fillStyle='rgba(186,230,253,0.18)'; ctx.fillRect(Math.random()*256,Math.random()*256,24+Math.random()*30,2); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9,26); return t;
+    const ctx = c.getContext('2d');
+    const grd = ctx.createLinearGradient(0,0,256,0);
+    grd.addColorStop(0,'#0e6f8c'); grd.addColorStop(0.5,'#1989ab'); grd.addColorStop(1,'#0c637e');
+    ctx.fillStyle = grd; ctx.fillRect(0,0,256,256);
+    for (let i=0;i<260;i++){
+      ctx.fillStyle = i%3===0 ? 'rgba(255,245,214,0.16)' : 'rgba(186,230,253,0.22)';
+      ctx.fillRect(Math.random()*256, Math.random()*256, 22+Math.random()*36, 1.5+Math.random()*1.5);
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10,30); return t;
+  }
+  function makeSandTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#e6c58b'; ctx.fillRect(0,0,256,256);
+    for (let y=0; y<256; y+=6) {
+      ctx.strokeStyle = y%12===0 ? 'rgba(196,154,90,0.28)' : 'rgba(255,240,200,0.22)';
+      ctx.lineWidth = 2; ctx.beginPath();
+      for (let x=0; x<=256; x+=16) ctx.lineTo(x, y + Math.sin(x*0.05 + y*0.08)*2.5);
+      ctx.stroke();
+    }
+    for (let i=0;i<600;i++){
+      ctx.fillStyle = i%2===0 ? 'rgba(168,128,68,0.18)' : 'rgba(255,248,224,0.2)';
+      ctx.fillRect(Math.random()*256, Math.random()*256, 2, 2);
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 24); return t;
   }
 
   const sandstoneMat = new THREE.MeshStandardMaterial({ map: makeSandstoneTex(), roughness: 0.78 });
   const marbleMat = new THREE.MeshStandardMaterial({ map: makeMarbleTex(), roughness: 0.65 });
   const roadTex = makeRoadTex();
   const waterTex = makeWaterTex();
+  const sandTex = makeSandTex();
+  const sandMat = new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.94, metalness: 0.02 });
   const facades = ['#d99b6c','#c77d52','#e5c7a1','#b96a47','#e3a67d'].map(makeFacadeTex);
   const mat = (c, rough=0.78, metal=0.05, em=0) => new THREE.MeshStandardMaterial({ color:c, roughness:rough, metalness:metal, emissive:em });
   const goldMat = mat(0xffc824, 0.2, 0.92, 0x3b2300);
@@ -700,9 +813,24 @@
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(680, 680), mat(0xc7aa88, 0.96));
   ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
 
-  const gangaMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x38bdf8, roughness: 0.16, metalness: 0.42, emissive: 0x062f40 });
-  const ganga = new THREE.Mesh(new THREE.PlaneGeometry(115, 680), gangaMat);
-  ganga.rotation.x = -Math.PI/2; ganga.position.set(184, 0.08, 0); scene.add(ganga);
+  const gangaMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x38bdf8, roughness: 0.12, metalness: 0.5, emissive: 0x063547 });
+  const ganga = new THREE.Mesh(new THREE.PlaneGeometry(102, 680), gangaMat);
+  ganga.rotation.x = -Math.PI/2; ganga.position.set(177, 0.08, 0); scene.add(ganga);
+  // Shoreline soft foam strips on both banks of Ganga Ji
+  const foamMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.35 });
+  const foamW = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 680), foamMat);
+  foamW.rotation.x = -Math.PI/2; foamW.position.set(128, 0.1, 0); scene.add(foamW);
+  const foamE = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 680), foamMat);
+  foamE.rotation.x = -Math.PI/2; foamE.position.set(227, 0.1, 0); scene.add(foamE);
+  // Realistic Golden Sandy Riverbank (गंगा पार की सुनहरी रेत / Reti)
+  const retiPlane = new THREE.Mesh(new THREE.PlaneGeometry(92, 680), sandMat);
+  retiPlane.rotation.x = -Math.PI/2; retiPlane.position.set(272, 0.11, 0); retiPlane.receiveShadow = true; scene.add(retiPlane);
+  for (let d=0; d<16; d++) {
+    const dune = new THREE.Mesh(new THREE.SphereGeometry(10 + (d%3)*4.5, 14, 10, 0, Math.PI*2, 0, Math.PI*0.48), sandMat);
+    dune.scale.set(1.4, 0.14 + (d%3)*0.04, 2.1);
+    dune.position.set(252 + (d%3)*12, -0.05, -260 + d*36);
+    dune.receiveShadow = true; scene.add(dune);
+  }
 
   for (let s=0; s<5; s++) {
     const step = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.42, 480), sandstoneMat);
@@ -770,7 +898,70 @@
   // KASHI VISHWANATH CORRIDOR + 4 Gates + Ganga Dwar
   const plaza = new THREE.Mesh(new THREE.BoxGeometry(68, 0.45, 44), marbleMat);
   plaza.position.set(92, 0.22, 20); plaza.receiveShadow = true; scene.add(plaza);
-  box(18, 8.2, 16, sandstoneMat, 96, 4.2, 20);
+  // Hollow Walk-In Temple Builder with Open Front Doorway, Interior Floor, Shivling/Idol, Hanging Bell & Diyas!
+  const waterStreams = [];
+  const templeInteriors = [];
+  function buildWalkInTemple(x, z, w, h, d, wallM, title, isShiva=true) {
+    const g = new THREE.Group(); g.position.set(x, 0, z);
+    // Interior tiled marble floor
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(w, 0.25, d), marbleMat), 0, 0.12, 0));
+    // Back wall, Left wall, Right wall, Roof (NO solid front wall blocking entry!)
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.9), wallM), 0, h/2, -d/2));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.9, h, d), wallM), -w/2, h/2, 0));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.9, h, d), wallM), w/2, h/2, 0));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(w+1.2, 0.9, d+1.2), wallM), 0, h, 0));
+    // Front pillars flanking wide open doorway
+    [-w*0.36, w*0.36].forEach(px => {
+      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(w*0.24, h, 0.9), wallM), px, h/2, d/2));
+    });
+    // Overhead door lintel arch
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(w*0.56, 1.8, 1.0), goldMat), 0, h-1.0, d/2));
+    // Hanging brass temple bell inside doorway
+    g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.8, 10), goldMat), 0, h-2.4, d*0.25));
+    // Garbhagriha Pedestal
+    const pedY = 0.7;
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.5, 0.9, 16), mat(0xe5e7eb,0.3,0.4)), 0, pedY, -d*0.18));
+    if (isShiva) {
+      // Sacred Shivling (Pindi) + Brass Argha + Trishul
+      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 0.45, 16), goldMat), 0, pedY+0.6, -d*0.18));
+      const lingam = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.65, 1.1, 8, 14) : new THREE.CylinderGeometry(0.65, 0.72, 1.6, 16), mat(0x18181b, 0.2, 0.65));
+      g.add(at(lingam, 0, pedY+1.55, -d*0.18));
+      // Tilak Tripundra band on Shivling
+      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 0.12), mat(0xffffff)), 0, pedY+1.7, -d*0.18+0.64));
+      // Brass Kalash + animated water stream (shown during Rudrabhishek!)
+      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.28, 2.4, 8), new THREE.MeshBasicMaterial({color:0x38bdf8, transparent:true, opacity:0.85}));
+      stream.position.set(0, pedY+3.0, -d*0.18); stream.visible = false; g.add(stream); waterStreams.push(stream);
+      // Trishul beside Shivling
+      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.8, 6), goldMat), 2.1, 2.0, -d*0.22));
+    } else {
+      // Sacred Golden Idol / Murti + Halo Arch for Durga/Hanuman/Ram/Kaal Bhairav
+      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 2.1, 12), goldMat), 0, pedY+1.45, -d*0.18));
+      g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 12), goldMat), 0, pedY+2.9, -d*0.18));
+      g.add(at(new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.18, 8, 20, Math.PI), mat(0xff9900,0.3,0.7,0x662200)), 0, pedY+2.0, -d*0.25));
+      const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.26, 2.4, 8), new THREE.MeshBasicMaterial({color:0x38bdf8, transparent:true, opacity:0.85}));
+      stream.position.set(0, pedY+3.2, -d*0.18); stream.visible = false; g.add(stream); waterStreams.push(stream);
+    }
+    // Warm interior Sanctum light & glowing Diyas
+    const pt = new THREE.PointLight(0xffb74d, 1.8, 18); pt.position.set(0, h-1.5, -d*0.1); g.add(pt);
+    [-1.8, 1.8].forEach(dx => g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.28,8,8), mat(0xffdd55,0.2,0.1,0xff8800)), dx, 1.0, d*0.08)));
+    // Nandi Bull statue facing sanctum inside Kashi Vishwanath
+    if (isShiva) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 1.8), mat(0x27272a,0.35,0.4)), 0, 0.7, d*0.28));
+    // Flower offering ring (shown after offering flowers!)
+    const flowerRing = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.22, 8, 18), mat(0xff5500, 0.6, 0.1, 0x331100));
+    flowerRing.rotation.x = Math.PI/2; flowerRing.position.set(0, pedY+0.9, -d*0.18); flowerRing.visible = false; g.add(flowerRing);
+    scene.add(g);
+    templeInteriors.push({ x, z, r: Math.max(w,d)*0.68, name: title, flowerRing });
+  }
+
+  // Build Hollow Walk-In Kashi Vishwanath Sanctum + Corridor Crowd Barricading Railings!
+  buildWalkInTemple(96, 20, 18, 8.2, 16, sandstoneMat, 'श्री काशी विश्वनाथ मंदिर', true);
+  // Stainless steel crowd barricades along Darshan Marg leading into Vishwanath!
+  for (let bx=66; bx<=86; bx+=5) {
+    box(4.8, 0.12, 0.12, mat(0xd4d4d8,0.2,0.9), bx, 1.25, 16.2);
+    box(4.8, 0.12, 0.12, mat(0xd4d4d8,0.2,0.9), bx, 1.25, 23.8);
+    box(0.14, 1.3, 0.14, mat(0xa1a1aa,0.2,0.9), bx, 0.65, 16.2);
+    box(0.14, 1.3, 0.14, mat(0xa1a1aa,0.2,0.9), bx, 0.65, 23.8);
+  }
   const flag1 = buildNagaraShikhar(94, 8.3, 20, 5.4, 16, goldMat);
   const flag2 = buildNagaraShikhar(101, 8.3, 20, 3.8, 12, goldMat);
   buildCorridorGate(60, 20, Math.PI/2, 'गेट नं. 4 • ज्ञानवापी मुख्य द्वार', 1.1);
@@ -778,6 +969,33 @@
   buildCorridorGate(78, 0, 0, 'गेट नं. 3 • चौक मार्ग', 0.92);
   buildCorridorGate(108, 34, 0, 'गेट नं. 1 • ढुंढिराज', 0.88);
   buildCorridorGate(124, 20, Math.PI/2, 'गंगा द्वार • ललिता घाट', 1.15);
+
+  // Adjacent Gyanvapi Mosque (3 white domes + twin minarets) right beside the Corridor!
+  const mq = new THREE.Group(); mq.position.set(62, 0, -10);
+  mq.add(at(new THREE.Mesh(new THREE.BoxGeometry(18, 7.5, 12), mat(0xf5f5f4)), 0, 3.75, 0));
+  [-5, 0, 5].forEach((dx,i)=>{
+    const rad = i===1 ? 3.4 : 2.3;
+    mq.add(at(new THREE.Mesh(new THREE.SphereGeometry(rad, 14, 10, 0, Math.PI*2, 0, Math.PI/2), mat(0xffffff)), dx, 7.5, 0));
+  });
+  [-8.5, 8.5].forEach(dx=>{
+    mq.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 15, 10), mat(0xf5f5f4)), dx, 7.5, 5.5));
+  });
+  const mqSign = makeSign('ज्ञानवापी मस्जिद', '#065f46', '#fef08a', 11.5, 2.2); mqSign.position.set(0, 14.5, 0); mq.add(mqSign);
+  scene.add(mq);
+
+  // Player's OWN Walk-In Banarasi House (मेरा घर — खुला दरवाज़ा, सोफा, बेड, टीवी!)
+  const hm = new THREE.Group(); hm.position.set(-56, 0, -2);
+  hm.add(at(new THREE.Mesh(new THREE.BoxGeometry(18, 0.25, 16), mat(0xfef3c7)), 0, 0.12, 0));
+  hm.add(at(new THREE.Mesh(new THREE.BoxGeometry(18, 7.2, 0.8), mat(0xfde68a)), 0, 3.6, -8));
+  hm.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.8, 7.2, 16), mat(0xfde68a)), -9, 3.6, 0));
+  hm.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.8, 7.2, 16), mat(0xfde68a)), 9, 3.6, 0));
+  hm.add(at(new THREE.Mesh(new THREE.BoxGeometry(19, 0.9, 17), mat(0x9a3412)), 0, 7.4, 0));
+  // Interior Sofa, Bed & TV
+  hm.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.1, 2.0), mat(0x1d4ed8)), -4.5, 0.7, -4.5));
+  hm.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 5.6), mat(0xb91c1c)), 4.6, 0.6, -3.5));
+  hm.add(at(new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.2, 0.3), mat(0x0f172a)), -4.5, 3.2, -7.4));
+  const hSign = makeSign('मेरा घर (अंदर जाएं)', '#1e3a8a', '#fde68a', 11.5, 2.2); hSign.position.set(0, 10.6, 4); hm.add(hSign);
+  scene.add(hm);
 
   // KABIR CHAURA HOSPITAL (Multi-wing White/Mint + Red + Cross!)
   box(26, 10, 14, mat(0xf8fafc), -12, 5, -30);
@@ -800,19 +1018,87 @@
   buildRailwayStation(96, -150, 'काशी स्टेशन', false);
   buildRailwayStation(230, -168, 'पं. दीनदयाल उपाध्याय जं.', true);
 
-  // Namo Ghat Giant Namaste Sculptures
-  for (let i=-1; i<=1; i++) {
-    const sc = i===0?1.35:0.95;
-    const hL = box(1.3*sc, 10.8*sc, 2.3*sc, mat(0x7c5340,0.3,0.68), 130, 5.4*sc, -165+i*8.5); hL.rotation.x = 0.28;
-    const hR = box(1.3*sc, 10.8*sc, 2.3*sc, mat(0x7c5340,0.3,0.68), 130, 5.4*sc, -162+i*8.5); hR.rotation.x = -0.28;
+  // REAL Namo Ghat (नमो घाट): 2x 25-ft + 1x 15-ft Sculpted Namaste Hands + giant 75-ft 4th alloy sculpture + Jetty & Amphitheater
+  const namoBronze = mat(0x8e6b4f, 0.34, 0.72, 0x1a120a);
+  const namoPatina = mat(0x526b5c, 0.42, 0.65, 0x0c1914);
+  const namoBangle = mat(0xd4a44a, 0.24, 0.88, 0x2a1b04);
+
+  function buildNamasteSculpture(x, z, sc, handMat) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    // Octagonal pedestal + floral planter ring
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(2.6*sc, 3.0*sc, 0.8*sc, 8), sandstoneMat), 0, 0.4*sc, 0));
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.9*sc, 2.2*sc, 0.7*sc, 8), mat(0xe7d3ba, 0.7)), 0, 1.1*sc, 0));
+    // Two joined palms / forearms in Pranam (Namaste) Mudra
+    [-1, 1].forEach(side => {
+      const arm = new THREE.Group();
+      arm.position.set(0, 1.4*sc, side * 1.15*sc);
+      arm.rotation.x = -side * 0.21;
+      // Forearm rising smoothly
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.68*sc, 0.92*sc, 4.4*sc, 14), handMat);
+      forearm.scale.set(1.35, 1, 0.72);
+      forearm.position.set(0, 2.2*sc, 0);
+      forearm.castShadow = true; arm.add(forearm);
+      // Decorative brass wrist bangle / cuff
+      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.76*sc, 0.14*sc, 8, 16), namoBangle);
+      cuff.rotation.x = Math.PI/2; cuff.scale.set(1.28, 0.78, 1); cuff.position.set(0, 4.1*sc, 0);
+      arm.add(cuff);
+      // Broad pressed palm
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(1.95*sc, 2.6*sc, 0.56*sc), handMat);
+      palm.position.set(0, 5.55*sc, 0); palm.castShadow = true; arm.add(palm);
+      // 4 graceful tapered fingers meeting at the tip
+      [-0.66, -0.22, 0.22, 0.66].forEach((fx, fi) => {
+        const fl = (fi===1 || fi===2) ? 2.45*sc : (fi===0 ? 2.0*sc : 1.78*sc);
+        const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.14*sc, 0.21*sc, fl, 10), handMat);
+        finger.position.set(fx*sc, 6.85*sc + fl*0.44, 0);
+        finger.rotation.z = fx * -0.05;
+        finger.castShadow = true; arm.add(finger);
+      });
+      // Sculpted thumb on front edge
+      const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.15*sc, 0.24*sc, 1.5*sc, 10), handMat);
+      thumb.position.set(-1.12*sc, 5.95*sc, 0.12*sc*side);
+      thumb.rotation.z = 0.34; arm.add(thumb);
+      g.add(arm);
+    });
+    // Warm golden uplight base glow
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.4*sc, 2.1*sc, 16), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI/2; ring.position.y = 0.84*sc; g.add(ring);
+    scene.add(g);
+    return g;
   }
 
+  // Modern Namo Ghat tiled promenade + amphitheater steps + signboard
+  box(26, 0.55, 62, marbleMat, 118, 0.28, -165);
+  for (let st=0; st<4; st++) {
+    box(2.2, 0.48, 42, sandstoneMat, 104 - st*2.0, 0.24 + st*0.42, -165);
+  }
+  const namoSign = makeSign('🙏 नमो घाट • काशी (NAMO GHAT)', '#14532d', '#ffd166', 14, 2.6);
+  namoSign.position.set(112, 5.2, -165); scene.add(namoSign);
+
+  // Two 25-ft-scale sculptures + One 15-ft-scale sculpture facing the Ganga Sun
+  buildNamasteSculpture(126, -153, 1.15, namoBronze);
+  buildNamasteSculpture(126, -165, 1.22, namoPatina);
+  buildNamasteSculpture(126, -176, 0.78, namoBronze);
+  // Fourth Giant 75-ft-scale Alloy Namaste Sculpture behind the promenade!
+  buildNamasteSculpture(114, -142, 2.55, namoPatina);
+
+  // Planter pots with green shrubs along Namo Ghat
+  [-184, -178, -160, -148, -140].forEach(pz => {
+    box(1.5, 0.9, 1.5, mat(0xb45309, 0.8), 118, 0.95, pz);
+    const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), mat(0x16a34a, 0.85));
+    shrub.position.set(118, 1.75, pz); scene.add(shrub);
+  });
+  // Floating boat jetty extending into Ganga Ji
+  box(14, 0.45, 5.2, woodMat, 136, 0.35, -165);
+  box(1.0, 2.0, 1.0, namoBangle, 142.5, 1.2, -167.2);
+  box(1.0, 2.0, 1.0, namoBangle, 142.5, 1.2, -162.8);
+
   // Temples (Durga Kund, Tulsi Manas, Sankat Mochan, Kaal Bhairav)
-  box(15, 7.2, 15, mat(0xa81616), 58, 3.6, 128); buildNagaraShikhar(58, 7.2, 128, 5.4, 15, mat(0xc81d1d));
+  buildWalkInTemple(58, 128, 16, 7.2, 15, mat(0xa81616), 'दुर्गा कुंड मंदिर', false); buildNagaraShikhar(58, 7.3, 128, 5.4, 15, mat(0xc81d1d));
   box(22, 0.3, 19, mat(0x166957,0.18,0.35), 80, 0.16, 128);
-  box(19, 8.8, 17, mat(0xf5f5f4), 26, 4.4, 154); buildNagaraShikhar(26, 8.8, 154, 4.0, 11, mat(0xf5f5f4));
-  box(16, 7.5, 15, mat(0xf59e0b), 86, 3.75, 172); buildNagaraShikhar(86, 7.5, 172, 4.6, 12, mat(0xd97706));
-  box(13, 6.8, 13, mat(0x7c2d12), 56, 3.4, -46); buildNagaraShikhar(56, 6.8, -46, 4.0, 10.5, mat(0x9a3412));
+  buildWalkInTemple(26, 154, 18, 8.4, 16, mat(0xf5f5f4), 'तुलसी मानस मंदिर', false); buildNagaraShikhar(26, 8.5, 154, 4.0, 11, mat(0xf5f5f4));
+  buildWalkInTemple(86, 172, 16, 7.4, 15, mat(0xf59e0b), 'संकट मोचन मंदिर', false); buildNagaraShikhar(86, 7.5, 172, 4.6, 12, mat(0xd97706));
+  buildWalkInTemple(56, -46, 14, 6.8, 13, mat(0x7c2d12), 'श्री काल भैरव मंदिर', false); buildNagaraShikhar(56, 6.9, -46, 4.0, 10.5, mat(0x9a3412));
 
   // Assi Ghat Aarti Pavilion & IP Vijaya Mall
   box(14, 1.0, 14, sandstoneMat, 126, 0.5, 188);
@@ -884,14 +1170,50 @@
 
   // ---------------- Detailed Character + Realistic Auto + Bike + Luxury Car ----------------
   const player = new THREE.Group(); player.position.set(46, 0, 72); scene.add(player);
+  const skinMat = mat(0xdca071, 0.62, 0.02);
+  const kurtaMat = mat(0xff7b1a, 0.72, 0.04);
+  const hairMat = mat(0x1c1410, 0.85, 0.05);
   const charGroup = new THREE.Group(); player.add(charGroup);
-  charGroup.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.46,0.56,1.35,12), mat(0xff8c1a)), 0,1.65,0));
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.42,0.1,8,16), mat(0xb91c1c)); scarf.rotation.x=Math.PI/2.2; scarf.position.set(0,2.25,0.05); charGroup.add(scarf);
-  charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.42,16,16), mat(0xeab68b)), 0,2.75,0));
-  charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.44,14,12,0,Math.PI*2,0,Math.PI*0.58), mat(0x1f1714)), 0,2.81,-0.04));
-  const makeLimb = (r,l,c,x,y) => { const g=new THREE.Group(); g.position.set(x,y,0); g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(r,r*0.86,l,10),mat(c)), 0,-l/2,0)); charGroup.add(g); return g; };
-  const armL=makeLimb(0.14,1.0,0xff8c1a,-0.62,2.2), armR=makeLimb(0.14,1.0,0xff8c1a,0.62,2.2);
-  const legL=makeLimb(0.19,1.02,0x1e3a8a,-0.24,1.05), legR=makeLimb(0.19,1.02,0x1e3a8a,0.24,1.05);
+  // Kurta torso + flared bottom + collar + button placket
+  charGroup.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.54, 1.18, 16), kurtaMat), 0, 1.72, 0));
+  charGroup.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.42, 16), kurtaMat), 0, 1.02, 0));
+  charGroup.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.14, 14), mat(0xffffff, 0.7)), 0, 2.33, 0));
+  charGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.04), mat(0xfde68a, 0.4, 0.5)), 0, 1.98, 0.45));
+  // Draped red Banarasi angavastram / gamchha
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.095, 10, 18), mat(0xb91c1c, 0.68));
+  scarf.rotation.x = Math.PI/2.25; scarf.position.set(0, 2.26, 0.04); charGroup.add(scarf);
+  const drape = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.82, 0.07), mat(0xb91c1c, 0.68));
+  drape.position.set(0.24, 1.82, 0.46); drape.rotation.z = -0.14; charGroup.add(drape);
+  // Neck + Sculpted Head + Ears + Hair
+  charGroup.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.24, 12), skinMat), 0, 2.42, 0));
+  charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.39, 20, 18), skinMat), 0, 2.78, 0));
+  charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat), -0.37, 2.76, -0.02));
+  charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat),  0.37, 2.76, -0.02));
+  charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.415, 18, 14, 0, Math.PI*2, 0, Math.PI*0.56), hairMat), 0, 2.84, -0.04));
+  // Eyes, Eyebrows, Nose, Tilak & Gentle Smile
+  [-0.14, 0.14].forEach(ex => {
+    charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), mat(0xffffff, 0.2)), ex, 2.80, 0.34));
+    charGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), mat(0x1f1714, 0.15)), ex, 2.80, 0.38));
+    charGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 0.03), hairMat), ex, 2.89, 0.36));
+  });
+  charGroup.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 8), skinMat), 0, 2.74, 0.39));
+  charGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.12, 0.03), mat(0xdc2626, 0.3, 0.1, 0x450a0a)), 0, 2.93, 0.37));
+  charGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, 0.03), mat(0x9a3412, 0.5)), 0, 2.63, 0.36));
+  // Articulated Arms with Hands + Legs with Shoes
+  const makeArm = (x, y) => {
+    const g = new THREE.Group(); g.position.set(x, y, 0);
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.105, 0.86, 12), kurtaMat), 0, -0.43, 0));
+    g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 10), skinMat), 0, -0.92, 0));
+    charGroup.add(g); return g;
+  };
+  const makeLeg = (x, y) => {
+    const g = new THREE.Group(); g.position.set(x, y, 0);
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.145, 0.92, 12), mat(0x1e293b, 0.8)), 0, -0.46, 0));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.36), mat(0x451a03, 0.6)), 0, -0.96, 0.08));
+    charGroup.add(g); return g;
+  };
+  const armL = makeArm(-0.56, 2.22), armR = makeArm(0.56, 2.22);
+  const legL = makeLeg(-0.22, 1.04), legR = makeLeg(0.22, 1.04);
 
   const allWheels = [];
   function makeWheel(r,w){
@@ -932,14 +1254,114 @@
   [[-1.4,1.72],[1.4,1.72],[-1.4,-1.72],[1.4,-1.72]].forEach(([wx,wz])=>{ const w=makeWheel(0.5,0.34); w.position.set(wx,0.5,wz); carMesh.add(w); });
   carMesh.visible=false; player.add(carMesh);
 
+  // Real Flyable 3D Helicopter (हेलीकॉप्टर)
+  const heliMesh = new THREE.Group();
+  const hWhite = mat(0xf8fafc, 0.22, 0.35);
+  const hSaffron = mat(0xf97316, 0.28, 0.35);
+  const hGlass = mat(0x0ea5e9, 0.08, 0.85, 0x082f49);
+  const hDark = mat(0x1e293b, 0.45, 0.72);
+  // Sculpted fuselage + saffron belly stripe
+  const hBody = new THREE.Mesh(new THREE.SphereGeometry(1.45, 16, 14), hWhite);
+  hBody.scale.set(0.98, 0.92, 1.85); hBody.position.set(0, 1.9, 0.2); hBody.castShadow = true; heliMesh.add(hBody);
+  const hStripe = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.46, 3.8), hSaffron);
+  hStripe.position.set(0, 1.48, 0.15); heliMesh.add(hStripe);
+  // Tinted glass cockpit canopy
+  const hCanopy = new THREE.Mesh(new THREE.SphereGeometry(1.26, 16, 12, 0, Math.PI*2, 0, Math.PI*0.62), hGlass);
+  hCanopy.scale.set(0.92, 0.85, 1.25); hCanopy.position.set(0, 2.05, 1.25); heliMesh.add(hCanopy);
+  // Tail boom + vertical tail fin + horizontal stabilizer
+  const hBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.56, 5.2, 12), hWhite);
+  hBoom.rotation.x = Math.PI/2; hBoom.position.set(0, 2.1, -3.7); hBoom.castShadow = true; heliMesh.add(hBoom);
+  const hFin = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.8, 1.1), hSaffron);
+  hFin.position.set(0, 2.85, -6.15); hFin.rotation.x = -0.2; heliMesh.add(hFin);
+  heliMesh.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.16, 0.65), hSaffron), 0, 2.05, -5.6));
+  // Dual tubular landing skids + cross-struts
+  [-1.25, 1.25].forEach(sx => {
+    const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 4.4, 8), hDark);
+    skid.rotation.x = Math.PI/2; skid.position.set(sx, 0.25, 0.1); heliMesh.add(skid);
+    heliMesh.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.12), hDark), sx, 0.72, 1.15));
+    heliMesh.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.12), hDark), sx, 0.72, -0.95));
+  });
+  // Main rotor mast + 4 spinning blades
+  heliMesh.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 1.15, 10), hDark), 0, 3.45, 0.1));
+  const mainRotor = new THREE.Group(); mainRotor.position.set(0, 4.02, 0.1);
+  mainRotor.add(new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.08, 0.34), hDark));
+  mainRotor.add(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 10.8), hDark));
+  mainRotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.22, 12), hSaffron));
+  heliMesh.add(mainRotor);
+  // Tail rotor
+  const tailRotor = new THREE.Group(); tailRotor.position.set(0.26, 2.85, -6.25);
+  tailRotor.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.65, 0.18), hDark));
+  tailRotor.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 1.65), hDark));
+  heliMesh.add(tailRotor);
+  // Nose searchlight
+  heliMesh.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), mat(0xfff5c0, 0.1, 0.1, 0xffd166)), 0, 1.32, 2.55));
+  heliMesh.visible = false; player.add(heliMesh);
+
+  let heliUpHeld = false, heliDownHeld = false;
+  document.getElementById('heliUpBtn').addEventListener('pointerdown', e=>{ e.stopPropagation(); ensureAudio(); heliUpHeld = true; });
+  document.getElementById('heliUpBtn').addEventListener('pointerup', ()=>{ heliUpHeld = false; });
+  document.getElementById('heliUpBtn').addEventListener('pointerleave', ()=>{ heliUpHeld = false; });
+  document.getElementById('heliDownBtn').addEventListener('pointerdown', e=>{ e.stopPropagation(); ensureAudio(); heliDownHeld = true; });
+  document.getElementById('heliDownBtn').addEventListener('pointerup', ()=>{ heliDownHeld = false; });
+  document.getElementById('heliDownBtn').addEventListener('pointerleave', ()=>{ heliDownHeld = false; });
+
+  // Realistic Driving Cockpit Inputs
+  let steerVal = 0, gasHeld = false, brakeHeld = false, steerDrag = false, steerCenterX = 0;
+  const steerWrap = document.getElementById('steerWheelWrap');
+  const steerInner = document.getElementById('steerWheelInner');
+  steerWrap.addEventListener('pointerdown', e => {
+    e.stopPropagation(); ensureAudio(); steerDrag = true;
+    const r = steerWrap.getBoundingClientRect(); steerCenterX = r.left + r.width/2;
+  });
+  window.addEventListener('pointermove', e => {
+    if (!steerDrag) return;
+    steerVal = Math.max(-1, Math.min(1, (e.clientX - steerCenterX) / 48));
+    steerInner.style.transform = `rotate(${steerVal * 85}deg)`;
+  });
+  window.addEventListener('pointerup', () => {
+    steerDrag = false; steerVal = 0; steerInner.style.transform = 'rotate(0deg)';
+  });
+  document.getElementById('gasPedal').addEventListener('pointerdown', e=>{ e.stopPropagation(); ensureAudio(); gasHeld = true; });
+  document.getElementById('gasPedal').addEventListener('pointerup', ()=>{ gasHeld = false; });
+  document.getElementById('brakePedal').addEventListener('pointerdown', e=>{ e.stopPropagation(); ensureAudio(); brakeHeld = true; });
+  document.getElementById('brakePedal').addEventListener('pointerup', ()=>{ brakeHeld = false; });
+
+  // Interactive Puja Buttons inside Hollow Temples!
+  document.getElementById('jalBtn').addEventListener('click', ()=>{
+    ensureAudio(); playTone(620, 0.35, 'sine', 0.12);
+    waterStreams.forEach(ws => { ws.visible = true; });
+    setTimeout(()=>waterStreams.forEach(ws => ws.visible = false), 2600);
+    state.coins += 15; updateStats();
+    toast('💧 हर हर महादेव! रुद्राभिषेक / जल अर्पित हुआ (+₹15)');
+  });
+  document.getElementById('flowerBtn').addEventListener('click', ()=>{
+    ensureAudio(); playChime(); spawnPetals();
+    templeInteriors.forEach(ti => {
+      if (Math.hypot(player.position.x-ti.x, player.position.z-ti.z) < ti.r + 3) ti.flowerRing.visible = true;
+    });
+    state.coins += 15; updateStats();
+    toast('🌸 माला-फूल अर्पित किए गए! (+₹15)');
+  });
+  document.getElementById('sparshBtn').addEventListener('click', ()=>{
+    ensureAudio(); playBell(); spawnPetals();
+    if (state.nearestPlace && state.nearestPlace.action==='darshan') openDarshan(state.nearestPlace);
+    else toast('🙏 स्पर्श दर्शन सफल! हर हर महादेव!');
+  });
+  document.getElementById('bellBtn').addEventListener('click', ()=>{ ensureAudio(); playBell(); toast('🔔 टननन — मंदिर की घंटी बजी!'); });
+
   function setVehicleVisual(vId) {
     state.vehicle = vId;
-    carMesh.visible = vId==='car'; bikeMesh.visible = vId==='bike'; autoMesh.visible = vId==='auto';
-    charGroup.visible = vId !== 'car';
+    carMesh.visible = vId==='car'; bikeMesh.visible = vId==='bike'; autoMesh.visible = vId==='auto'; heliMesh.visible = vId==='heli';
+    charGroup.visible = (vId !== 'car' && vId !== 'heli');
     charGroup.position.y = vId==='walk'?0:(vId==='bike'?0.28:0.38);
     legL.visible = legR.visible = vId==='walk';
+    if (vId !== 'heli') { state.heliY = 0; heliMesh.rotation.x = 0; heliMesh.rotation.z = 0; }
+    else if (state.heliY < 1) { state.heliY = 12; }
     document.getElementById('vehName').textContent = VEHICLES.find(v=>v.id===vId)?.name || 'पैदल';
     document.getElementById('speedo').style.display = vId==='walk'?'none':'flex';
+    document.getElementById('drivingControls').style.display = vId==='walk'?'none':'flex';
+    document.getElementById('heliControls').style.display = vId==='heli'?'flex':'none';
+    document.getElementById('joystickZone').style.display = vId==='walk'?'flex':'none';
   }
 
   // ---------------- Free 360° Look-Around Pointer Drag + Zoom ----------------
@@ -1204,6 +1626,11 @@
       } else {
         // Movement relative to camera view direction!
         let ix=joyX, iz=joyY;
+        if(state.vehicle !== 'walk') {
+          ix += steerVal;
+          if(gasHeld) iz -= 1;
+          if(brakeHeld) iz += 0.55;
+        }
         if(keys['KeyW']||keys['ArrowUp']) iz-=1; if(keys['KeyS']||keys['ArrowDown']) iz+=1;
         if(keys['KeyA']||keys['ArrowLeft']) ix-=1; if(keys['KeyD']||keys['ArrowRight']) ix+=1;
         const mag=Math.hypot(ix,iz), vObj=VEHICLES.find(v=>v.id===state.vehicle)||VEHICLES[0];
@@ -1214,7 +1641,7 @@
           const rgtX = Math.cos(state.camYaw), rgtZ = -Math.sin(state.camYaw);
           const mvX = rgtX*ix - fwdX*iz, mvZ = rgtZ*ix - fwdZ*iz;
           const spd = vObj.speed * boost;
-          player.position.x = Math.max(-205, Math.min(255, player.position.x + mvX*spd*dt));
+          player.position.x = Math.max(-205, Math.min(300, player.position.x + mvX*spd*dt));
           player.position.z = Math.max(-195, Math.min(228, player.position.z + mvZ*spd*dt));
           state.charYaw = Math.atan2(mvX, mvZ); player.rotation.y = state.charYaw;
           state.speed = Math.round(spd*1.4);
@@ -1225,11 +1652,23 @@
         } else {
           state.speed=0; legL.rotation.x=legR.rotation.x=armL.rotation.x=armR.rotation.x=0;
         }
-        // Flyover elevation
-        let ty=0;
-        if(player.position.x>-150 && player.position.x<-58 && Math.abs(player.position.z+42)<4.8) ty=8.1;
-        player.position.y += (ty - player.position.y)*0.25;
-        document.getElementById('speedVal').textContent=`${state.speed} km/h`;
+        // Helicopter flight physics & spinning rotors
+        if (state.vehicle === 'heli') {
+          mainRotor.rotation.y += dt * 26;
+          tailRotor.rotation.x += dt * 32;
+          if (heliUpHeld || keys['KeyQ'] || keys['Space']) state.heliY = Math.min(72, state.heliY + dt * 22);
+          if (heliDownHeld || keys['KeyZ']) state.heliY = Math.max(0, state.heliY - dt * 22);
+          const tiltF = mag > 0.05 ? 0.14 : 0;
+          heliMesh.rotation.x += (tiltF - heliMesh.rotation.x) * 0.12;
+          heliMesh.rotation.z += (-steerVal * 0.16 - heliMesh.rotation.z) * 0.12;
+          player.position.y += (state.heliY - player.position.y) * 0.18;
+          document.getElementById('speedVal').textContent = `${state.speed} km/h • ${Math.round(player.position.y)}m`;
+        } else {
+          let ty=0;
+          if(player.position.x>-150 && player.position.x<-58 && Math.abs(player.position.z+42)<4.8) ty=8.1;
+          player.position.y += (ty - player.position.y)*0.25;
+          document.getElementById('speedVal').textContent=`${state.speed} km/h`;
+        }
 
         // Free 360° Orbit Camera around player
         const camX = player.position.x + Math.sin(state.camYaw)*Math.cos(state.camPitch)*state.camDist;
@@ -1265,6 +1704,8 @@
                          nearest.action==='train'?'🚆 ट्रेन में बैठें (E)':'🚡 केबिन के अंदर बैठें (E)';
         } else { state.nearestPlace=null; pb.style.display='none'; }
       }
+      const inTemple = !state.riding && templeInteriors.some(ti => Math.hypot(player.position.x-ti.x, player.position.z-ti.z) < ti.r);
+      document.getElementById('pujaBar').style.display = inTemple ? 'flex' : 'none';
       drawMap(miniCtx,136,136,false);
     } else {
       camera.position.set(Math.sin(t*0.2)*45+85, 24, Math.cos(t*0.2)*45+25);
