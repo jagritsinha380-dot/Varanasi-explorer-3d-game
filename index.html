@@ -314,7 +314,7 @@
 
 <div id="startScreen">
   <div class="om-badge">ॐ</div>
-  <h1>काशी यात्रा 3D PRO <span style='font-size:0.42em;vertical-align:middle;background:#16a34a;color:#fff;padding:3px 9px;border-radius:99px;'>v4 Heli</span></h1>
+  <h1>काशी यात्रा 3D PRO <span style='font-size:0.42em;vertical-align:middle;background:#16a34a;color:#fff;padding:3px 9px;border-radius:99px;'>v4.1 FIXED</span></h1>
   <p class="sub">पूरे असली वाराणसी का विशाल 3D नक्शा! स्क्रीन को ड्रैग करके <b>360° कहीं भी देखें</b>, <b>रोपवे केबिन के अंदर बैठकर</b> बाहर का नज़ारा देखें, <b>गोदौलिया चौराहा (नंदी स्तंभ)</b>, <b>कबीर चौरा अस्पताल</b>, <b>अस्सी घाट</b>, <b>वाराणसी जंक्शन (ट्विन शिखर स्टेशन)</b>, काशी/वाराणसी सिटी/पं. दीनदयाल उपाध्याय जंक्शन, <b>5 रियल स्कूल-कॉलेज कैंपस</b>, संकरी बनारसी गलियाँ और <b>रियल ऑटो-रिक्शा</b>!</p>
   <div class="feature-chips">
     <span class="f-chip">🔄 360° फ़्री 3D लुक-अराउंड</span>
@@ -924,8 +924,11 @@
     if (isShiva) {
       // Sacred Shivling (Pindi) + Brass Argha + Trishul
       g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 0.45, 16), goldMat), 0, pedY+0.6, -d*0.18));
-      const lingam = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.65, 1.1, 8, 14) : new THREE.CylinderGeometry(0.65, 0.72, 1.6, 16), mat(0x18181b, 0.2, 0.65));
-      g.add(at(lingam, 0, pedY+1.55, -d*0.18));
+      const shivMat = mat(0x18181b, 0.18, 0.68);
+      const lingam = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 1.35, 20), shivMat);
+      g.add(at(lingam, 0, pedY+1.35, -d*0.18));
+      const lingamTop = new THREE.Mesh(new THREE.SphereGeometry(0.65, 20, 16, 0, Math.PI*2, 0, Math.PI/2), shivMat);
+      g.add(at(lingamTop, 0, pedY+2.02, -d*0.18));
       // Tilak Tripundra band on Shivling
       g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 0.12), mat(0xffffff)), 0, pedY+1.7, -d*0.18+0.64));
       // Brass Kalash + animated water stream (shown during Rudrabhishek!)
