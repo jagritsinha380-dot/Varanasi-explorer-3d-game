@@ -1,0 +1,72 @@
+[
+  {
+    "id": "kv_main",
+    "name": "श्री काशी विश्वनाथ मंदिर",
+    "x": 96,
+    "z": 20,
+    "type": "Jyotirlinga"
+  },
+  {
+    "id": "kv_g1",
+    "name": "गेट नंबर 1 (ढुंढिराज गणेश)",
+    "x": 108,
+    "z": 34,
+    "type": "Corridor Gate"
+  },
+  {
+    "id": "kv_g2",
+    "name": "गेट नंबर 2 (सरस्वती फाटक)",
+    "x": 78,
+    "z": 40,
+    "type": "Corridor Gate"
+  },
+  {
+    "id": "kv_g3",
+    "name": "गेट नंबर 3 (चौक/मैदागिन)",
+    "x": 78,
+    "z": 0,
+    "type": "Corridor Gate"
+  },
+  {
+    "id": "kv_g4",
+    "name": "गेट नंबर 4 (ज्ञानवापी मुख्य द्वार)",
+    "x": 60,
+    "z": 20,
+    "type": "Main Gate"
+  },
+  {
+    "id": "ganga_dwar",
+    "name": "गंगा द्वार (ललिता घाट)",
+    "x": 124,
+    "z": 20,
+    "type": "River Gate"
+  },
+  {
+    "id": "kaal_bhairav",
+    "name": "श्री काल भैरव मंदिर",
+    "x": 56,
+    "z": -46,
+    "type": "Temple"
+  },
+  {
+    "id": "durga_kund",
+    "name": "दुर्गा कुंड मंदिर",
+    "x": 58,
+    "z": 128,
+    "type": "Shaktipeeth"
+  },
+  {
+    "id": "tulsi_manas",
+    "name": "तुलसी मानस मंदिर",
+    "x": 26,
+    "z": 154,
+    "type": "Temple"
+  },
+  {
+    "id": "sankat_mochan",
+    "name": "संकट मोचन मंदिर",
+    "x": 86,
+    "z": 172,
+    "type": "Temple"
+  }
+]
